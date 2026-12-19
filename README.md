@@ -1,6 +1,6 @@
 # HT · HORA TRABALHADA
 
-Sistema web de controle de ponto para prestadores de serviço e freelancers. Você lança os horários de cada dia, vincula o lançamento a uma **empresa parceira** com valor da hora cadastrado, monta um relatório por período e exporta a tabela de pontos para **Excel (.xlsx)**. O cálculo de quanto deve receber fica só na tela.
+Sistema web de controle de ponto para prestadores de serviço e freelancers. Você lança os horários de cada dia, vincula o lançamento a uma **empresa parceira** com valor da hora cadastrado, monta um relatório por período e gera um **PDF** estilizado para enviar à empresa. O cálculo de quanto deve receber fica só na tela.
 
 A interface está em português do Brasil. Datas aparecem como `dd/mm/aaaa`, horas como `HH:MM` e valores em reais (R$).
 
@@ -59,10 +59,10 @@ Os dados ficam somente neste navegador (`localStorage`). Antes de trocar de apar
 ## Aba 3 — Relatório
 
 1. O período padrão vai do primeiro dia do mês até hoje. A data **De** precisa ser menor ou igual a **Até**. Os atalhos **Este mês**, **Mês passado** e **Últimos 7 dias** preenchem o período. O intervalo escolhido também aparece em `dd/mm/aaaa`.
-2. Digite o **Nome a Enviar**. Esse texto vira o nome do arquivo Excel. Se ficar em branco, o arquivo usa as datas do período. Caracteres `\ / : * ? " < > |` são trocados por hífen. O filtro de empresa vale para a tabela e para o Excel.
-3. Os cartões mostram dias lançados, total de horas, horas em decimal e a previsão de valor.
-4. A tabela lista cada batida, com subtotal por dia e **TOTAL GERAL**. Sem registros no período, aparece uma mensagem de estado vazio.
-5. **Baixar Excel** gera um `.xlsx` somente com a tabela de pontos. O cálculo de valores não entra no arquivo.
+2. No topo da aba, confira o período, o total de horas e digite o **Nome a Enviar**. Esse texto vira o nome do PDF. Se ficar em branco, o arquivo usa as datas do período. Caracteres `\ / : * ? " < > |` são trocados por hífen.
+3. **Gerar PDF** cria o documento para a empresa, com os pontos, subtotais e total de horas. O cálculo de valores não entra no arquivo.
+4. Os cartões mostram dias lançados, total de horas, horas em decimal e a previsão de valor.
+5. A tabela lista cada batida, com subtotal por dia e **TOTAL GERAL**. Sem registros no período, aparece uma mensagem de estado vazio. O filtro de empresa vale para os totais, a tabela e o PDF.
 6. Abaixo da tabela, escolha um parceiro ou **Todos os parceiros** para ver horas × valor da hora e o detalhe por dia. Serviços sem valor cadastrado aparecem com as horas, sem valor a receber.
 7. Em **Gerenciar dados**:
    - **Baixar backup (JSON)** salva parceiros e lançamentos. No celular, **Compartilhar backup** envia o mesmo arquivo quando o aparelho permite.
@@ -74,11 +74,12 @@ Se houver dados e o último backup estiver desatualizado, o app mostra um aviso 
 ## Arquivos
 
 ```
-index.html      App completo (tela, estilos e lógica)
-manifest.json   Instalação como PWA
-sw.js           Cache offline básico
-icon.svg        Ícone do app
-README.md       Este guia
+index.html              App completo (tela, estilos e lógica)
+vendor/jspdf.umd.min.js Biblioteca local para gerar o PDF
+manifest.json           Instalação como PWA
+sw.js                   Cache offline básico
+icon.svg                Ícone do app
+README.md               Este guia
 ```
 
 A persistência usa a chave `ht_hora_trabalhada_v1` com este formato:
