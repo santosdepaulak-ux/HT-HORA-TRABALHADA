@@ -423,9 +423,19 @@
       padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0));
     }
     @media (min-width: 860px) { .tabbar { display: none; } }
+    .contact-card {
+      background: var(--panel2); border: 1px solid var(--line); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .contact-card h3 { margin: 0 0 4px; font-size: .95rem; }
+    .contact-row { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
+    .contact-row .input { flex: 1 1 auto; min-width: 0; }
+    .contact-row .btn { width: auto; flex: 0 0 auto; padding-left: 14px; padding-right: 14px; }
+    .contact-row .btn[aria-disabled="true"] { opacity: .42; pointer-events: none; }
+    .save-status { font-size: .74rem; color: var(--blue2); margin-top: 8px; }
     .tabbar button {
       flex: 1; min-height: var(--tap); background: transparent; border: 0; color: var(--muted);
-      font-family: var(--font); font-size: .7rem; font-weight: 800;
+      font-family: var(--font); font-size: .62rem; font-weight: 800;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       padding: 6px 0; cursor: pointer; border-radius: 13px; transition: .2s ease;
     }
@@ -493,6 +503,7 @@
       <nav class="nav-pills" aria-label="Navegação principal">
         <button type="button" data-view="ponto" class="active" aria-current="page"><i data-lucide="calendar-days"></i> Registrar Ponto</button>
         <button type="button" data-view="empresas"><i data-lucide="building-2"></i> Empresas Parceiras</button>
+        <button type="button" data-view="contatos"><i data-lucide="message-circle"></i> Contatos</button>
         <button type="button" data-view="relatorio"><i data-lucide="file-spreadsheet"></i> Relatório</button>
       </nav>
     </div>
@@ -596,6 +607,23 @@
       <div class="card">
         <h3><i data-lucide="users"></i> Parceiros cadastrados</h3>
         <div id="partnerListCards"></div>
+      </div>
+    </section>
+
+    <!-- ===== View: Contatos ===== -->
+    <section id="view-contatos" class="view" aria-labelledby="titleContatos">
+      <div class="page-head">
+        <h2 id="titleContatos">Contatos</h2>
+        <p>Cadastre o WhatsApp de cada contratante. O número fica salvo junto com os demais dados.</p>
+      </div>
+      <div class="card">
+        <h3><i data-lucide="shield-check"></i> Salvamento neste aparelho</h3>
+        <p class="small muted" id="saveStatusText">Os lançamentos, empresas e contatos são gravados automaticamente.</p>
+        <p class="save-status" id="saveStatus">Salvamento automático ativo.</p>
+      </div>
+      <div class="card">
+        <h3><i data-lucide="phone"></i> WhatsApp dos contratantes</h3>
+        <div id="contactList"></div>
       </div>
     </section>
 
@@ -789,6 +817,7 @@
   <nav class="tabbar" aria-label="Navegação principal">
     <button type="button" data-view="ponto" class="active" aria-current="page"><i data-lucide="calendar-days"></i> Ponto</button>
     <button type="button" data-view="empresas"><i data-lucide="building-2"></i> Parceiros</button>
+    <button type="button" data-view="contatos"><i data-lucide="message-circle"></i> Contatos</button>
     <button type="button" data-view="relatorio"><i data-lucide="file-spreadsheet"></i> Relatório</button>
   </nav>
 
@@ -803,27 +832,123 @@
        Aviso de backup fica em chave separada, fora do arquivo.
        ============================================================ */
     const LS_KEY = "ht_hora_trabalhada_v1";
+    const PREV_KEY = "ht_hora_trabalhada_v1_prev";
     const BACKUP_META_KEY = "ht_hora_trabalhada_backup_meta";
+    const IDB_NAME = "ht_hora_trabalhada";
     let data = load();
+    let lastSaveOk = true;
 
     function emptyData() {
       return { partners: [], days: {} };
     }
 
-    function load() {
+    function readStored(key) {
       try {
-        const raw = localStorage.getItem(LS_KEY);
-        if (!raw) return emptyData();
-        const parsed = JSON.parse(raw);
-        return normalizeData(parsed) || emptyData();
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        return normalizeData(JSON.parse(raw));
       } catch (err) {
-        return emptyData();
+        return null;
+      }
+    }
+
+    function load() {
+      return readStored(LS_KEY) || readStored(PREV_KEY) || emptyData();
+    }
+
+    function openStore() {
+      return new Promise(function (resolve, reject) {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          if (!req.result.objectStoreNames.contains("dados")) req.result.createObjectStore("dados");
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    }
+
+    function idbWrite(value) {
+      return openStore().then(function (db) {
+        if (!db) return;
+        return new Promise(function (resolve, reject) {
+          const tx = db.transaction("dados", "readwrite");
+          tx.objectStore("dados").put(value, "atual");
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { reject(tx.error); };
+        });
+      });
+    }
+
+    function idbRead() {
+      return openStore().then(function (db) {
+        if (!db) return null;
+        return new Promise(function (resolve, reject) {
+          const tx = db.transaction("dados", "readonly");
+          const req = tx.objectStore("dados").get("atual");
+          req.onsuccess = function () { resolve(normalizeData(req.result) || null); };
+          req.onerror = function () { reject(req.error); };
+        });
+      }).catch(function () { return null; });
+    }
+
+    function idbClear() {
+      return openStore().then(function (db) {
+        if (!db) return;
+        return new Promise(function (resolve, reject) {
+          const tx = db.transaction("dados", "readwrite");
+          tx.objectStore("dados").delete("atual");
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { reject(tx.error); };
+        });
+      }).catch(function () {});
+    }
+
+    function hasStoredContent(value) {
+      return Boolean(value && (value.partners.length || Object.keys(value.days).length));
+    }
+
+    async function recoverData() {
+      const current = readStored(LS_KEY);
+      if (hasStoredContent(current)) {
+        data = current;
+        return;
+      }
+      const previous = readStored(PREV_KEY);
+      const archived = await idbRead();
+      const recovered = hasStoredContent(previous) ? previous : (hasStoredContent(archived) ? archived : null);
+      if (recovered) {
+        data = recovered;
+        save();
+        toast("Os dados salvos foram recuperados.", "ok");
+      } else if (current) {
+        data = current;
       }
     }
 
     function save() {
-      localStorage.setItem(LS_KEY, JSON.stringify(data));
+      const raw = JSON.stringify(data);
+      try {
+        const previous = localStorage.getItem(LS_KEY);
+        if (previous && previous !== raw) localStorage.setItem(PREV_KEY, previous);
+        localStorage.setItem(LS_KEY, raw);
+        if (localStorage.getItem(LS_KEY) !== raw) throw new Error("falha ao gravar");
+        lastSaveOk = true;
+      } catch (err) {
+        lastSaveOk = false;
+        toast("Não foi possível salvar agora. Os dados anteriores foram mantidos.", "err");
+      }
+      idbWrite(JSON.parse(raw)).catch(function () {});
       updateBackupBanner();
+      updateSaveStatus();
+    }
+
+    function updateSaveStatus() {
+      const el = document.getElementById("saveStatus");
+      if (!el) return;
+      el.textContent = lastSaveOk
+        ? "Tudo o que foi preenchido está salvo neste aparelho."
+        : "O último salvamento falhou. Não feche o app e tente de novo.";
     }
 
     function normalizeData(parsed) {
@@ -835,7 +960,8 @@
           id: String(p.id || uid()),
           name: String(p.name).trim(),
           rate: Number(p.rate) || 0,
-          contract: Boolean(p.contract)
+          contract: Boolean(p.contract),
+          phone: String(p.phone || "").trim()
         }))
         .filter((p) => p.name);
       const days = {};
@@ -1038,7 +1164,7 @@
     /* ============================================================
        Navegação entre as 3 abas
        ============================================================ */
-    const VIEWS = ["ponto", "empresas", "relatorio"];
+    const VIEWS = ["ponto", "empresas", "contatos", "relatorio"];
     function currentView() {
       const hash = (location.hash || "#/ponto").replace("#/", "");
       return VIEWS.indexOf(hash) >= 0 ? hash : "ponto";
@@ -1055,6 +1181,7 @@
       });
       if (name === "ponto") { renderStats(); renderCalendar(); }
       if (name === "empresas") { renderPartners(); fillPartnerDatalist(); }
+      if (name === "contatos") { renderContacts(); updateSaveStatus(); }
       if (name === "relatorio") { renderReport(); }
       window.scrollTo({ top: 0, behavior: "smooth" });
       refreshIcons();
@@ -1552,7 +1679,7 @@
         }
         toast("Empresa atualizada.", "ok");
       } else {
-        data.partners.push({ id: uid(), name: name, rate: rate, contract: contract });
+        data.partners.push({ id: uid(), name: name, rate: rate, contract: contract, phone: "" });
         toast("Empresa parceira cadastrada.", "ok");
       }
       save();
@@ -1625,6 +1752,86 @@
           fillPartnerDatalist();
           renderStats();
           toast("Empresa excluída. Os lançamentos antigos foram mantidos.", "info");
+        });
+        wrap.appendChild(card);
+      });
+      refreshIcons();
+    }
+
+    /* ============================================================
+       Aba de contatos — telefone e WhatsApp de cada contratante
+       ============================================================ */
+    function phoneDigits(phone) {
+      return String(phone || "").replace(/\D/g, "");
+    }
+
+    function whatsappNumber(phone) {
+      let digits = phoneDigits(phone);
+      if (!digits) return "";
+      if (digits.indexOf("55") === 0 && (digits.length === 12 || digits.length === 13)) return digits;
+      if (digits.length === 10 || digits.length === 11) return "55" + digits;
+      return "";
+    }
+
+    function formatPhone(phone) {
+      const digits = phoneDigits(phone);
+      const local = digits.indexOf("55") === 0 && digits.length > 11 ? digits.slice(2) : digits;
+      if (local.length === 11) return "(" + local.slice(0, 2) + ") " + local.slice(2, 7) + "-" + local.slice(7);
+      if (local.length === 10) return "(" + local.slice(0, 2) + ") " + local.slice(2, 6) + "-" + local.slice(6);
+      return phone || "";
+    }
+
+    function renderContacts() {
+      const wrap = document.getElementById("contactList");
+      wrap.innerHTML = "";
+      if (!data.partners.length) {
+        wrap.innerHTML = '<div class="empty"><i data-lucide="building-2"></i><b>Nenhum contratante cadastrado</b><span>Cadastre a empresa na aba Parceiros. Depois o WhatsApp aparece aqui.</span></div>';
+        refreshIcons();
+        return;
+      }
+      sortedPartners().forEach(function (partner) {
+        const card = document.createElement("article");
+        card.className = "contact-card";
+        const wa = whatsappNumber(partner.phone);
+        card.innerHTML =
+          "<h3>" + esc(partner.name) + "</h3>" +
+          '<p class="small muted">' + (partner.contract ? "Contrato" : "Autônomo") + " · " + esc(money(partner.rate)) + "/h</p>" +
+          '<div class="contact-row">' +
+            '<input class="input" type="tel" inputmode="tel" maxlength="20" aria-label="WhatsApp de ' + esc(partner.name) + '" placeholder="(11) 99999-9999" value="' + esc(formatPhone(partner.phone)) + '" />' +
+            '<a class="btn btn-primary" data-wa="' + esc(partner.id) + '" target="_blank" rel="noopener noreferrer"' +
+              (wa ? ' href="https://wa.me/' + wa + '"' : ' aria-disabled="true" href="#"') +
+              ">WhatsApp</a>" +
+          "</div>";
+        const input = card.querySelector("input");
+        const link = card.querySelector("a");
+        function syncLink() {
+          const number = whatsappNumber(input.value);
+          if (number) {
+            link.href = "https://wa.me/" + number;
+            link.removeAttribute("aria-disabled");
+          } else {
+            link.href = "#";
+            link.setAttribute("aria-disabled", "true");
+          }
+        }
+        input.addEventListener("input", syncLink);
+        input.addEventListener("change", function () {
+          const digits = phoneDigits(input.value);
+          if (input.value.trim() && !whatsappNumber(input.value)) {
+            toast("Informe um WhatsApp com DDD, por exemplo (11) 99999-9999.", "err");
+            return;
+          }
+          partner.phone = digits;
+          input.value = formatPhone(digits);
+          syncLink();
+          save();
+          toast("WhatsApp de " + partner.name + " salvo.", "ok");
+        });
+        link.addEventListener("click", function (ev) {
+          if (!whatsappNumber(input.value)) {
+            ev.preventDefault();
+            toast("Cadastre o WhatsApp antes de abrir a conversa.", "err");
+          }
         });
         wrap.appendChild(card);
       });
@@ -2221,7 +2428,9 @@
       const second = await confirmDialog("Confirmar exclusão", "Tem certeza? Todos os pontos e empresas serão apagados e não há como desfazer.", "Zerar dados");
       if (!second) return;
       data = emptyData();
+      localStorage.removeItem(PREV_KEY);
       save();
+      idbClear();
       localStorage.removeItem(BACKUP_META_KEY);
       localStorage.removeItem(PREFS_KEY);
       updateBackupBanner();
@@ -2237,7 +2446,11 @@
        cronômetro de início/fim, arredondamento de minutos
        e exportação separada por parceiro.
        ============================================================ */
-    function init() {
+    async function init() {
+      await recoverData();
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(function () {});
+      }
       const t = new Date();
       document.getElementById("todayLabel").textContent =
         weekdayPT(todayISO()) + ", " + pad(t.getDate()) + "/" + pad(t.getMonth() + 1) + "/" + t.getFullYear();
@@ -2245,7 +2458,12 @@
       fillPartnerDatalist();
       syncContractHint();
       updateBackupBanner();
+      updateSaveStatus();
       showView(currentView());
+      window.addEventListener("pagehide", function () { save(); });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") save();
+      });
       if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
         navigator.serviceWorker.register("sw.js").catch(function () {});
       }
