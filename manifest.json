@@ -1,0 +1,20 @@
+{
+  "name": "HT - Hora Trabalhada",
+  "short_name": "HT Ponto",
+  "description": "Controle de ponto, empresas parceiras e relatório de horas com exportação para Excel.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04070e",
+  "theme_color": "#04070e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
