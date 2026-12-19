@@ -609,7 +609,7 @@
       <div class="pdf-hero">
         <div class="eyebrow"><i data-lucide="file-text"></i> Documento para a empresa</div>
         <h3>Relatório em PDF</h3>
-        <p>Toque em Gerar PDF para baixar o documento da empresa, com horários, subtotais e total de horas. Valores em reais não entram no arquivo.</p>
+        <p>Toque em Gerar PDF para baixar a tabela pronta para o contratante: uma linha por dia, com entrada, saída e total de horas. Valores em reais não entram no arquivo.</p>
         <button type="button" class="btn btn-primary btn-pdf" id="btnExport"><i data-lucide="file-down"></i> Gerar PDF</button>
         <div class="pdf-meta" style="margin-top:14px">
           <div><span>Período</span><b id="pdfPeriod">—</b></div>
@@ -1931,28 +1931,37 @@
       return cleaned || "registro-de-horas";
     }
 
+    function joinDayValues(values) {
+      if (!values.length) return "—";
+      if (values.every(function (value) { return !value; })) return "—";
+      return values.map(function (value) { return value || "—"; }).join(" / ");
+    }
+
     function collectPdfLines() {
       const lines = [];
       let totalMin = 0;
-      let days = 0;
       rangeKeys().forEach(function (key) {
-        let dayMin = 0;
-        let dayRows = 0;
-        dayBlocks(key).forEach(function (block) {
-          if (!blockMatchesReportFilter(block)) return;
-          const mins = blockMinutes(block);
-          if (mins == null) return;
-          dayMin += mins;
-          totalMin += mins;
-          dayRows += 1;
-          lines.push({ type: "row", key: key, block: block, mins: mins });
+        const blocks = dayBlocks(key).filter(function (block) {
+          return blockMatchesReportFilter(block) && blockMinutes(block) != null;
         });
-        if (dayRows) {
-          days += 1;
-          lines.push({ type: "sub", key: key, mins: dayMin });
-        }
+        if (!blocks.length) return;
+        const mins = blocks.reduce(function (sum, block) { return sum + blockMinutes(block); }, 0);
+        totalMin += mins;
+        const names = [];
+        blocks.forEach(function (block) {
+          if (names.indexOf(block.partnerName) < 0) names.push(block.partnerName);
+        });
+        lines.push({
+          key: key,
+          empresa: names.join(" / "),
+          entrada: joinDayValues(blocks.map(function (block) { return block.times.entrada; })),
+          saidaAlm: joinDayValues(blocks.map(function (block) { return block.times.saidaAlm; })),
+          retorno: joinDayValues(blocks.map(function (block) { return block.times.retorno; })),
+          saida: joinDayValues(blocks.map(function (block) { return block.times.saida; })),
+          mins: mins
+        });
       });
-      return { lines: lines, totalMin: totalMin, days: days };
+      return { lines: lines, totalMin: totalMin, days: lines.length };
     }
 
     function pdfText(doc, text, maxWidth) {
@@ -2016,10 +2025,21 @@
         { key: "saida", label: "SAÍDA", x: 216, width: 28 },
         { key: "horas", label: "HORAS", x: 244, width: 38 }
       ];
-      const rowH = 9;
-      const bottom = 198;
+      const rowH = 10;
+      const bottom = 196;
+      const tableRight = 282;
       let page = 1;
       let y = 0;
+
+      function drawTableGrid(top, height) {
+        doc.setDrawColor(56, 189, 248);
+        doc.setLineWidth(0.3);
+        doc.rect(14, top, tableRight - 14, height);
+        cols.forEach(function (col, index) {
+          if (index === 0) return;
+          doc.line(col.x, top, col.x, top + height);
+        });
+      }
 
       function startPage(isFirst) {
         if (!isFirst) doc.addPage();
@@ -2044,15 +2064,17 @@
           doc.text(fmtDec(report.totalMin), 214, 56);
           y = 70;
         }
+        const headerTop = y;
         doc.setFillColor(47, 123, 255);
-        doc.rect(14, y, w - 28, 9, "F");
+        doc.rect(14, y, tableRight - 14, 10, "F");
         doc.setFont("helvetica", "bold");
         doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
         cols.forEach(function (col) {
-          doc.text(col.label, col.key === "horas" ? col.x + col.width - 2 : col.x + 2, y + 6, { align: col.key === "horas" ? "right" : "left" });
+          doc.text(col.label, col.key === "horas" ? col.x + col.width - 2 : col.x + 2, y + 6.5, { align: col.key === "horas" ? "right" : "left" });
         });
-        y += 9;
+        drawTableGrid(headerTop, 10);
+        y += 10;
       }
 
       startPage(true);
@@ -2061,37 +2083,25 @@
           page += 1;
           startPage(false);
         }
-        if (line.type === "sub") {
-          doc.setFillColor(16, 42, 78);
-          doc.rect(14, y, w - 28, rowH, "F");
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(9);
-          doc.setTextColor(191, 227, 255);
-          doc.text("Subtotal " + fmtBR(line.key) + "  ·  " + weekdayPT(line.key), 16, y + 6);
-          doc.text(fmtHM(line.mins), cols[6].x + cols[6].width - 2, y + 6, { align: "right" });
-        } else {
-          if (index % 2 === 0) {
-            doc.setFillColor(10, 20, 40);
-            doc.rect(14, y, w - 28, rowH, "F");
-          }
-          const block = line.block;
-          const values = [
-            fmtBR(line.key),
-            block.partnerName,
-            block.times.entrada || "—",
-            block.times.saidaAlm || "—",
-            block.times.retorno || "—",
-            block.times.saida || "—",
-            fmtHM(line.mins)
-          ];
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(9);
-          doc.setTextColor(238, 244, 255);
-          cols.forEach(function (col, i) {
-            const text = pdfText(doc, values[i], col.width - 4);
-            doc.text(text, col.key === "horas" ? col.x + col.width - 2 : col.x + 2, y + 6, { align: col.key === "horas" ? "right" : "left" });
-          });
-        }
+        doc.setFillColor(index % 2 === 0 ? 8 : 13, index % 2 === 0 ? 14 : 28, index % 2 === 0 ? 28 : 58);
+        doc.rect(14, y, tableRight - 14, rowH, "F");
+        const values = [
+          fmtBR(line.key),
+          line.empresa,
+          line.entrada,
+          line.saidaAlm,
+          line.retorno,
+          line.saida,
+          fmtHM(line.mins)
+        ];
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.setTextColor(238, 244, 255);
+        cols.forEach(function (col, i) {
+          const text = pdfText(doc, values[i], col.width - 4);
+          doc.text(text, col.key === "horas" ? col.x + col.width - 2 : col.x + 2, y + 6.6, { align: col.key === "horas" ? "right" : "left" });
+        });
+        drawTableGrid(y, rowH);
         y += rowH;
       });
 

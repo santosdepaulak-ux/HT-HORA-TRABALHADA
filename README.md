@@ -60,7 +60,7 @@ Os dados ficam somente neste navegador (`localStorage`). Antes de trocar de apar
 
 1. O período padrão vai do primeiro dia do mês até hoje. A data **De** precisa ser menor ou igual a **Até**. Os atalhos **Este mês**, **Mês passado** e **Últimos 7 dias** preenchem o período. O intervalo escolhido também aparece em `dd/mm/aaaa`.
 2. No topo da aba, confira o período, o total de horas e digite o **Nome a Enviar**. Esse texto vira o nome do PDF. Se ficar em branco, o arquivo usa as datas do período. Caracteres `\ / : * ? " < > |` são trocados por hífen.
-3. **Gerar PDF** cria o documento para a empresa, com os pontos, subtotais e total de horas. O cálculo de valores não entra no arquivo.
+3. **Gerar PDF** cria a tabela pronta para o contratante: uma linha por dia, com entrada, saída de almoço, retorno, saída e total de horas. O cálculo de valores não entra no arquivo.
 4. Os cartões mostram dias lançados, total de horas, horas em decimal e a previsão de valor.
 5. A tabela lista cada batida, com subtotal por dia e **TOTAL GERAL**. Sem registros no período, aparece uma mensagem de estado vazio. O filtro de empresa vale para os totais, a tabela e o PDF.
 6. Abaixo da tabela, escolha um parceiro ou **Todos os parceiros** para ver horas × valor da hora e o detalhe por dia. Serviços sem valor cadastrado aparecem com as horas, sem valor a receber.
