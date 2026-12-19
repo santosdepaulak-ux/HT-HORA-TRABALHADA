@@ -25,6 +25,16 @@ O service worker e a instalação como app funcionam melhor por servidor local o
 
 Os dados ficam somente neste navegador (`localStorage`). Antes de trocar de aparelho ou limpar o navegador, baixe um backup.
 
+## Tela de Início
+
+Ao abrir o app, a primeira tela é sempre o **Início**.
+
+1. O relógio mostra a hora de Brasília, com segundos, e o dia da semana com a data.
+2. A mensagem de força e reconhecimento muda a cada 5 minutos. Há centenas de mensagens salvas no próprio app.
+3. No centro, em branco e com luz, aparece uma palavra de Deus. Ela também muda a cada 5 minutos.
+4. Abaixo fica a frase **Bom Trabalho, Pai**, com destaque em **Pai**.
+5. O botão **Registrar ponto** leva ao calendário. As outras abas continuam na navegação.
+
 ## Aba 1 — Registrar Ponto
 
 1. Confira os cartões de horas de hoje, horas do mês e quantidade de empresas.
