@@ -56,7 +56,14 @@ Os dados ficam somente neste navegador (`localStorage`). Antes de trocar de apar
 3. **Editar** reutiliza o formulário. **Excluir** pede confirmação e mantém os lançamentos já feitos no histórico.
 4. Os nomes cadastrados alimentam a lista da aba Registrar Ponto e o seletor de ganhos do Relatório.
 
-## Aba 3 — Relatório
+## Aba 3 — Contatos
+
+1. Cada contratante cadastrado aparece com um campo de WhatsApp.
+2. Informe o número com DDD, por exemplo `(11) 99999-9999`. O número é salvo na hora.
+3. O botão **WhatsApp** abre a conversa dessa pessoa. Sem número válido, o botão fica desativado.
+4. Os dias, pontos, empresas e telefones ficam gravados neste aparelho. Se o armazenamento principal falhar, o app tenta recuperar a última cópia salva.
+
+## Aba 4 — Relatório
 
 1. O período padrão vai do primeiro dia do mês até hoje. A data **De** precisa ser menor ou igual a **Até**. Os atalhos **Este mês**, **Mês passado** e **Últimos 7 dias** preenchem o período. O intervalo escolhido também aparece em `dd/mm/aaaa`.
 2. No topo da aba, confira o período, o total de horas e digite o **Nome a Enviar**. Esse texto vira o nome do PDF. Se ficar em branco, o arquivo usa as datas do período. Caracteres `\ / : * ? " < > |` são trocados por hífen.
@@ -86,7 +93,7 @@ A persistência usa a chave `ht_hora_trabalhada_v1` com este formato:
 
 ```json
 {
-  "partners": [{ "id": "...", "name": "...", "rate": 35, "contract": true }],
+  "partners": [{ "id": "...", "name": "...", "rate": 35, "contract": true, "phone": "11999999999" }],
   "days": {
     "2026-12-01": {
       "blocks": [{
