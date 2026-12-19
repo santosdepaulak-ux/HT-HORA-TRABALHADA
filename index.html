@@ -1218,14 +1218,181 @@
       idbWrite(JSON.parse(raw)).catch(function () {});
       updateBackupBanner();
       updateSaveStatus();
+      if (!applyingRemote) scheduleSync();
+    }
+
+    const SYNC_META_KEY = "ht_hora_trabalhada_sync";
+    let syncState = "local";
+    let syncTimer = null;
+    let applyingRemote = false;
+    let syncing = false;
+
+    function readSyncMeta() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SYNC_META_KEY) || "null");
+        if (!parsed || typeof parsed !== "object") return { syncedVersion: 0, fingerprint: "", deletedPartnerIds: [], deletedBlockIds: [] };
+        return {
+          syncedVersion: Number(parsed.syncedVersion) || 0,
+          fingerprint: String(parsed.fingerprint || ""),
+          deletedPartnerIds: Array.isArray(parsed.deletedPartnerIds) ? parsed.deletedPartnerIds.map(String) : [],
+          deletedBlockIds: Array.isArray(parsed.deletedBlockIds) ? parsed.deletedBlockIds.map(String) : []
+        };
+      } catch (err) {
+        return { syncedVersion: 0, fingerprint: "", deletedPartnerIds: [], deletedBlockIds: [] };
+      }
+    }
+
+    function writeSyncMeta(meta) {
+      localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
+    }
+
+    function rememberDeleted(kind, id) {
+      const meta = readSyncMeta();
+      const list = kind === "partner" ? meta.deletedPartnerIds : meta.deletedBlockIds;
+      if (list.indexOf(id) < 0) list.push(id);
+      writeSyncMeta(meta);
+    }
+
+    function forgetDeleted(kind, id) {
+      const meta = readSyncMeta();
+      if (kind === "partner") meta.deletedPartnerIds = meta.deletedPartnerIds.filter(function (item) { return item !== id; });
+      else meta.deletedBlockIds = meta.deletedBlockIds.filter(function (item) { return item !== id; });
+      writeSyncMeta(meta);
     }
 
     function updateSaveStatus() {
       const el = document.getElementById("saveStatus");
-      if (!el) return;
-      el.textContent = lastSaveOk
-        ? "Tudo o que foi preenchido está salvo neste aparelho."
-        : "O último salvamento falhou. Não feche o app e tente de novo.";
+      const text = document.getElementById("saveStatusText");
+      if (!lastSaveOk) {
+        if (el) el.textContent = "O último salvamento falhou. Não feche o app e tente de novo.";
+        if (text) text.textContent = "O salvamento neste aparelho falhou.";
+        return;
+      }
+      if (syncState === "cloud") {
+        if (el) el.textContent = "Salvo neste aparelho e também na nuvem. O celular e o computador veem os mesmos dados.";
+        if (text) text.textContent = "Os lançamentos ficam salvos na nuvem e aparecem no celular e no computador.";
+        return;
+      }
+      if (syncState === "pending") {
+        if (el) el.textContent = "Salvo neste aparelho. Enviando para a nuvem…";
+        if (text) text.textContent = "O envio para a nuvem ainda não terminou.";
+        return;
+      }
+      if (el) el.textContent = "Salvo neste aparelho. A nuvem não respondeu agora; o app tenta de novo sozinho.";
+      if (text) text.textContent = "Sem a nuvem, os dados ficam só neste aparelho até a conexão voltar.";
+    }
+
+    function mergeData(localData, remoteData, meta) {
+      const deletedPartners = {};
+      const deletedBlocks = {};
+      (meta.deletedPartnerIds || []).forEach(function (id) { deletedPartners[id] = true; });
+      (meta.deletedBlockIds || []).forEach(function (id) { deletedBlocks[id] = true; });
+      const partners = [];
+      const seenPartners = {};
+      (remoteData.partners || []).concat(localData.partners || []).forEach(function (partner) {
+        if (!partner || !partner.id || deletedPartners[partner.id] || seenPartners[partner.id]) return;
+        seenPartners[partner.id] = true;
+        partners.push(partner);
+      });
+      (localData.partners || []).forEach(function (partner) {
+        const index = partners.findIndex(function (item) { return item.id === partner.id; });
+        if (index >= 0) partners[index] = partner;
+      });
+      const days = {};
+      function takeDays(source, overwrite) {
+        Object.keys(source || {}).forEach(function (key) {
+          const blocks = (source[key] && source[key].blocks) || [];
+          blocks.forEach(function (block) {
+            if (!block || !block.id || deletedBlocks[block.id]) return;
+            if (!days[key]) days[key] = { blocks: [] };
+            const index = days[key].blocks.findIndex(function (item) { return item.id === block.id; });
+            if (index < 0) days[key].blocks.push(block);
+            else if (overwrite) days[key].blocks[index] = block;
+          });
+        });
+      }
+      takeDays(remoteData.days, false);
+      takeDays(localData.days, true);
+      return normalizeData({ partners: partners, days: days }) || emptyData();
+    }
+
+    function scheduleSync() {
+      syncState = "pending";
+      updateSaveStatus();
+      if (syncTimer) window.clearTimeout(syncTimer);
+      syncTimer = window.setTimeout(function () { syncNow(); }, 400);
+    }
+
+    async function syncNow() {
+      if (syncing || location.protocol.indexOf("http") !== 0) return;
+      syncing = true;
+      try {
+        const response = await fetch("/api/dados", { cache: "no-store" });
+        if (!response.ok) throw new Error("sync");
+        const remote = await response.json();
+        const meta = readSyncMeta();
+        const neverSynced = !meta.syncedVersion && !meta.fingerprint;
+        const dirty = meta.deletedPartnerIds.length > 0 || meta.deletedBlockIds.length > 0
+          || (!neverSynced && meta.fingerprint !== dataFingerprint())
+          || (neverSynced && hasStoredContent(data));
+        if (!dirty && remote.version >= meta.syncedVersion && remote.version > 0) {
+          applyingRemote = true;
+          data = normalizeData(remote.data) || emptyData();
+          save();
+          applyingRemote = false;
+          writeSyncMeta({
+            syncedVersion: remote.version,
+            fingerprint: dataFingerprint(),
+            deletedPartnerIds: [],
+            deletedBlockIds: []
+          });
+        } else if (dirty || remote.version === 0) {
+          if (dirty && remote.version > 0) {
+            applyingRemote = true;
+            data = mergeData(data, normalizeData(remote.data) || emptyData(), meta);
+            save();
+            applyingRemote = false;
+          }
+          const put = await fetch("/api/dados", {
+            method: "PUT",
+            headers: { "content-type": "application/json" },
+            cache: "no-store",
+            body: JSON.stringify({ version: remote.version, data: data })
+          });
+          if (put.status === 409) {
+            syncing = false;
+            await syncNow();
+            return;
+          }
+          if (!put.ok) throw new Error("sync");
+          const saved = await put.json();
+          writeSyncMeta({
+            syncedVersion: saved.version,
+            fingerprint: dataFingerprint(),
+            deletedPartnerIds: [],
+            deletedBlockIds: []
+          });
+        } else {
+          writeSyncMeta({
+            syncedVersion: remote.version,
+            fingerprint: dataFingerprint(),
+            deletedPartnerIds: meta.deletedPartnerIds,
+            deletedBlockIds: meta.deletedBlockIds
+          });
+        }
+        syncState = "cloud";
+      } catch (err) {
+        syncState = "local";
+      }
+      syncing = false;
+      updateSaveStatus();
+      if (syncState === "cloud") {
+        renderStats();
+        renderCalendar();
+        renderDaySummary();
+        fillPunchPartners();
+        fillPartnerDatalist();
+      }
     }
 
     function normalizeData(parsed) {
@@ -1924,6 +2091,7 @@
           data.days[dayKey].blocks = data.days[dayKey].blocks.filter(function (item) { return item.id !== block.id; });
           if (!data.days[dayKey].blocks.length) delete data.days[dayKey];
           if (editingId === block.id) resetBlockForm();
+          rememberDeleted("block", block.id);
           save();
           renderSheetBlocks();
           renderStats();
@@ -1934,6 +2102,7 @@
               if (!data.days[dayKey]) data.days[dayKey] = { blocks: [] };
               const at = Math.max(0, Math.min(index, data.days[dayKey].blocks.length));
               data.days[dayKey].blocks.splice(at, 0, removed);
+              forgetDeleted("block", removed.id);
               save();
               if (sheetKey === dayKey) renderSheetBlocks();
               renderStats();
@@ -2055,6 +2224,7 @@
           if (!ok) return;
           data.partners = data.partners.filter(function (item) { return item.id !== partner.id; });
           if (editingPartnerId === partner.id) resetPartnerForm();
+          rememberDeleted("partner", partner.id);
           save();
           renderPartners();
           fillPartnerDatalist();
@@ -2765,6 +2935,7 @@
           const ok = await confirmDialog("Restaurar backup", "Restaurar o backup substitui os dados atuais deste navegador. Continuar?", "Restaurar");
           if (!ok) return;
           data = normalized;
+          writeSyncMeta({ syncedVersion: readSyncMeta().syncedVersion, fingerprint: "", deletedPartnerIds: [], deletedBlockIds: [] });
           save();
           markBackupDone();
           showView(currentView());
@@ -2784,6 +2955,7 @@
       if (!second) return;
       data = emptyData();
       localStorage.removeItem(PREV_KEY);
+      writeSyncMeta({ syncedVersion: readSyncMeta().syncedVersion, fingerprint: "", deletedPartnerIds: [], deletedBlockIds: [] });
       save();
       idbClear();
       localStorage.removeItem(BACKUP_META_KEY);
@@ -3162,6 +3334,7 @@
        ============================================================ */
     async function init() {
       await recoverData();
+      await syncNow();
       if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().catch(function () {});
       }
@@ -3180,8 +3353,10 @@
       fillPunchPartners();
       checkHolidayWork();
       window.addEventListener("pagehide", function () { save(); });
+      window.addEventListener("online", function () { syncNow(); });
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "hidden") save();
+        else syncNow();
       });
       if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
         navigator.serviceWorker.register("sw.js").catch(function () {});

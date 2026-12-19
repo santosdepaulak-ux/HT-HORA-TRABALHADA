@@ -6,11 +6,14 @@ A interface está em português do Brasil. Datas aparecem como `dd/mm/aaaa`, hor
 
 ## Como abrir
 
-Abra o `index.html` no navegador ou sirva a pasta:
+Para a sincronização entre aparelhos, inicie o servidor do app:
 
 ```bash
-python3 -m http.server 8080
+npm install
+npm start
 ```
+
+Depois acesse `http://localhost:8090`. Abrir só o `index.html` salva neste navegador, sem enviar para a nuvem.
 
 Depois acesse `http://localhost:8080`.
 
@@ -23,7 +26,7 @@ O service worker e a instalação como app funcionam melhor por servidor local o
 3. Selecione a branch `main` e a pasta `/ (root)`.
 4. Abra o link gerado no celular e use **Adicionar à tela de início** para instalar o app.
 
-Os dados ficam somente neste navegador (`localStorage`). Antes de trocar de aparelho ou limpar o navegador, baixe um backup.
+Os dados são salvos neste aparelho e também na nuvem do app publicado. Depois de lançar no computador, abra o mesmo endereço no celular para ver os mesmos pontos, empresas e contatos. O backup em JSON continua disponível.
 
 ## Tela de Início
 
