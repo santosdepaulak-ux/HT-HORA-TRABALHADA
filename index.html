@@ -197,6 +197,13 @@
     .cal-day.sel { background: linear-gradient(135deg, var(--blue), #1d6ef2); color: #fff; }
     .cal-day.sel .hrs, .cal-day.sel .mark { color: #e0f2fe; background: #fff; }
     .cal-day:active { transform: scale(.94); }
+    .cal-tools, .quick-row, .period-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+    .chip-btn {
+      min-height: var(--tap); border-radius: 999px; border: 1px solid var(--line);
+      background: var(--panel2); color: var(--text); font-family: var(--font);
+      font-weight: 700; font-size: .78rem; padding: 8px 14px; cursor: pointer;
+    }
+    .chip-btn:active { transform: scale(.97); }
     .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: .74rem; color: var(--muted); }
     .legend span { display: flex; align-items: center; gap: 6px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue2); }
@@ -397,9 +404,15 @@
     .tabbar button.active svg { filter: drop-shadow(0 4px 10px rgba(56, 189, 248, .45)); }
 
     #toastRoot {
-      position: fixed; top: calc(12px + env(safe-area-inset-top, 0)); left: 50%;
+      position: fixed; top: calc(78px + env(safe-area-inset-top, 0)); left: 50%;
       transform: translateX(-50%); z-index: 99; display: flex; flex-direction: column; gap: 8px;
       width: min(92vw, 420px); pointer-events: none;
+    }
+    .toast { pointer-events: none; }
+    .toast button {
+      margin-left: auto; border: 0; background: transparent; color: var(--blue2);
+      font-family: var(--font); font-weight: 800; cursor: pointer; min-height: 32px;
+      pointer-events: auto;
     }
     .toast {
       background: linear-gradient(135deg, #10234a, #0c1730); border: 1px solid var(--line2);
@@ -495,6 +508,11 @@
           <strong id="calMonthLabel">—</strong>
           <button type="button" class="icon-btn" id="calNext" aria-label="Próximo mês"><i data-lucide="chevron-right"></i></button>
         </div>
+        <div class="cal-tools">
+          <button type="button" class="chip-btn" id="btnGoToday">Ir para hoje</button>
+          <button type="button" class="chip-btn" id="btnOpenToday">Lançar hoje</button>
+          <button type="button" class="chip-btn" id="btnInstall" hidden>Instalar app</button>
+        </div>
         <div class="cal-week" aria-hidden="true">
           <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
         </div>
@@ -572,6 +590,18 @@
         </div>
         <p class="range-error" id="rangeError" hidden>A data inicial precisa ser menor ou igual à data final.</p>
         <p class="small muted" id="periodLabel" style="margin:-4px 0 12px"></p>
+        <div class="period-row" role="group" aria-label="Atalhos de período">
+          <button type="button" class="chip-btn" data-period="month">Este mês</button>
+          <button type="button" class="chip-btn" data-period="prev-month">Mês passado</button>
+          <button type="button" class="chip-btn" data-period="week">Últimos 7 dias</button>
+        </div>
+        <div class="field">
+          <label for="repPartner">Filtrar por empresa</label>
+          <p class="small muted" style="margin:-2px 0 6px">O filtro vale para os totais, a tabela e o Excel.</p>
+          <select class="input" id="repPartner">
+            <option value="todos">Todas as empresas e serviços</option>
+          </select>
+        </div>
         <div class="field">
           <label for="fileName">Nome a Enviar</label>
           <input class="input" id="fileName" maxlength="80" placeholder="Ex.: Horas dezembro 2026" />
@@ -633,6 +663,7 @@
         <h3><i data-lucide="database"></i> Gerenciar dados</h3>
         <div class="btn-row">
           <button type="button" class="btn btn-ghost" id="btnBackup"><i data-lucide="download"></i> Baixar backup (JSON)</button>
+          <button type="button" class="btn btn-ghost" id="btnShareBackup" hidden><i data-lucide="share-2"></i> Compartilhar backup</button>
           <button type="button" class="btn btn-ghost" id="btnRestore"><i data-lucide="upload"></i> Restaurar backup</button>
           <button type="button" class="btn btn-danger" id="btnReset"><i data-lucide="trash-2"></i> Zerar todos os dados</button>
         </div>
@@ -655,6 +686,12 @@
       </div>
       <div class="sheet-body">
         <div id="sheetBlocks"></div>
+        <div class="quick-row" role="group" aria-label="Atalhos do registro">
+          <button type="button" class="chip-btn" data-preset="comercial">Comercial 8h–17h</button>
+          <button type="button" class="chip-btn" data-preset="manha">Só manhã</button>
+          <button type="button" class="chip-btn" data-preset="tarde">Só tarde</button>
+          <button type="button" class="chip-btn" id="btnCopyPrev">Copiar último dia</button>
+        </div>
         <h4 class="form-title" id="blockFormTitle">Novo registro</h4>
         <form id="blockForm" novalidate>
           <div class="field">
@@ -897,19 +934,42 @@
     /* ============================================================
        Toasts e confirmação
        ============================================================ */
-    function toast(msg, type) {
+    function toast(msg, type, action) {
       const root = document.getElementById("toastRoot");
       const el = document.createElement("div");
       el.className = "toast " + (type || "info");
       const icon = type === "ok" ? "circle-check" : type === "err" ? "circle-alert" : "info";
       el.innerHTML = '<i data-lucide="' + icon + '"></i><span>' + esc(msg) + "</span>";
+      if (action && action.label) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = action.label;
+        btn.addEventListener("click", function () {
+          el.remove();
+          action.onClick();
+        });
+        el.appendChild(btn);
+      }
       root.appendChild(el);
       refreshIcons();
       setTimeout(function () {
         el.style.opacity = "0";
         el.style.transition = "opacity .25s ease";
         setTimeout(function () { el.remove(); }, 260);
-      }, 2800);
+      }, action ? 6000 : 2800);
+    }
+
+    const PREFS_KEY = "ht_hora_trabalhada_prefs";
+    function readPrefs() {
+      try { return JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") || {}; }
+      catch (err) { return {}; }
+    }
+    function writePrefs(patch) {
+      const next = Object.assign(readPrefs(), patch);
+      localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+    }
+    function sortedPartners() {
+      return data.partners.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "pt-BR"); });
     }
 
     function confirmDialog(title, text, okLabel) {
@@ -1060,6 +1120,31 @@
       renderCalendar();
     });
 
+    function goToToday() {
+      const t = new Date();
+      cal.y = t.getFullYear();
+      cal.m = t.getMonth();
+      renderCalendar();
+    }
+    document.getElementById("btnGoToday").addEventListener("click", goToToday);
+    document.getElementById("btnOpenToday").addEventListener("click", function () {
+      goToToday();
+      openDay(todayISO());
+    });
+
+    let formBaseline = "";
+    function formSnapshot() {
+      return ["fPartner", "fEntrada", "fSaidaAlm", "fRetorno", "fSaida", "fNote"].map(function (id) {
+        return document.getElementById(id).value;
+      }).join("|");
+    }
+    function rememberFormBaseline() {
+      formBaseline = formSnapshot();
+    }
+    function formIsDirty() {
+      return formSnapshot() !== formBaseline;
+    }
+
     function openDay(key) {
       sheetKey = key;
       editingId = null;
@@ -1067,14 +1152,25 @@
       document.getElementById("sheetSub").textContent = weekdayPT(key) + " · preencha os horários e salve";
       fillPartnerDatalist();
       resetBlockForm();
+      const lastPartner = readPrefs().lastPartner;
+      if (lastPartner) {
+        document.getElementById("fPartner").value = lastPartner;
+        updateBlockFormUI();
+      }
+      rememberFormBaseline();
       renderSheetBlocks();
       renderCalendar();
       document.getElementById("sheetOverlay").classList.add("open");
       document.body.classList.add("no-scroll");
+      document.getElementById("daySheet").scrollTop = 0;
       document.getElementById("btnCloseSheet").focus();
     }
 
-    function closeSheet() {
+    async function closeSheet() {
+      if (formIsDirty()) {
+        const ok = await confirmDialog("Descartar alterações?", "Há um registro preenchido que ainda não foi salvo. Fechar mesmo assim?", "Descartar");
+        if (!ok) return;
+      }
       document.getElementById("sheetOverlay").classList.remove("open");
       document.body.classList.remove("no-scroll");
       sheetKey = null;
@@ -1087,13 +1183,15 @@
       if (ev.target.id === "sheetOverlay") closeSheet();
     });
     document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape" && document.getElementById("sheetOverlay").classList.contains("open")) closeSheet();
+      if (ev.key !== "Escape") return;
+      if (document.getElementById("confirmOverlay").classList.contains("open")) return;
+      if (document.getElementById("sheetOverlay").classList.contains("open")) closeSheet();
     });
 
     function fillPartnerDatalist() {
       const list = document.getElementById("partnerList");
       list.innerHTML = "";
-      data.partners.forEach(function (partner) {
+      sortedPartners().forEach(function (partner) {
         const option = document.createElement("option");
         option.value = partner.name;
         list.appendChild(option);
@@ -1109,6 +1207,7 @@
       document.getElementById("btnSaveBlock").innerHTML = '<i data-lucide="save"></i> Salvar Registro';
       document.getElementById("btnCancelEdit").hidden = true;
       updateBlockFormUI();
+      rememberFormBaseline();
       refreshIcons();
     }
 
@@ -1174,11 +1273,18 @@
       document.getElementById(id).addEventListener("change", updateBlockFormUI);
     });
 
-    document.getElementById("blockForm").addEventListener("submit", function (ev) {
+    document.getElementById("blockForm").addEventListener("submit", async function (ev) {
       ev.preventDefault();
       const block = getBlockForm();
       const err = validateBlockForm(block);
       if (err) { toast(err, "err"); return; }
+      const clash = dayBlocks(sheetKey).some(function (item) {
+        return item.id !== block.id && blocksOverlap(item, block);
+      });
+      if (clash) {
+        const ok = await confirmDialog("Horários sobrepostos", "Este registro cruza o horário de outro lançamento do mesmo dia. Salvar mesmo assim?", "Salvar");
+        if (!ok) return;
+      }
       if (!data.days[sheetKey]) data.days[sheetKey] = { blocks: [] };
       if (editingId) {
         const index = data.days[sheetKey].blocks.findIndex(function (item) { return item.id === editingId; });
@@ -1189,12 +1295,92 @@
         data.days[sheetKey].blocks.push(block);
         toast("Ponto salvo com sucesso.", "ok");
       }
+      writePrefs({ lastPartner: block.partnerName });
       save();
       resetBlockForm();
       renderSheetBlocks();
       renderStats();
       renderCalendar();
       document.getElementById("daySheet").scrollTop = 0;
+      const lastPartner = readPrefs().lastPartner;
+      if (lastPartner) {
+        document.getElementById("fPartner").value = lastPartner;
+        updateBlockFormUI();
+        rememberFormBaseline();
+      }
+    });
+
+    function applyPreset(name) {
+      const presets = {
+        comercial: { entrada: "08:00", saidaAlm: "12:00", retorno: "13:00", saida: "17:00" },
+        manha: { entrada: "08:00", saidaAlm: "", retorno: "", saida: "12:00" },
+        tarde: { entrada: "13:00", saidaAlm: "", retorno: "", saida: "17:00" }
+      };
+      const preset = presets[name];
+      if (!preset) return;
+      document.getElementById("fEntrada").value = preset.entrada;
+      document.getElementById("fSaidaAlm").value = preset.saidaAlm;
+      document.getElementById("fRetorno").value = preset.retorno;
+      document.getElementById("fSaida").value = preset.saida;
+      updateBlockFormUI();
+    }
+    document.querySelectorAll("[data-preset]").forEach(function (btn) {
+      btn.addEventListener("click", function () { applyPreset(btn.dataset.preset); });
+    });
+
+    function previousLoggedKey(currentKey) {
+      const keys = Object.keys(data.days).filter(function (key) {
+        return key !== currentKey && dayBlocks(key).length;
+      }).sort();
+      const earlier = keys.filter(function (key) { return key < currentKey; }).pop();
+      return earlier || keys[0] || null;
+    }
+
+    function blockIntervals(block) {
+      const t = block.times || {};
+      if (t.saidaAlm && t.retorno) {
+        return [[parseT(t.entrada), parseT(t.saidaAlm)], [parseT(t.retorno), parseT(t.saida)]];
+      }
+      return [[parseT(t.entrada), parseT(t.saida)]];
+    }
+    function blocksOverlap(a, b) {
+      return blockIntervals(a).some(function (left) {
+        return blockIntervals(b).some(function (right) {
+          if (left[0] == null || left[1] == null || right[0] == null || right[1] == null) return false;
+          return left[0] < right[1] && right[0] < left[1];
+        });
+      });
+    }
+
+    document.getElementById("btnCopyPrev").addEventListener("click", async function () {
+      if (!sheetKey) return;
+      const prev = previousLoggedKey(sheetKey);
+      if (!prev) { toast("Não há outro dia com lançamentos para copiar.", "info"); return; }
+      if (dayBlocks(sheetKey).length) {
+        const ok = await confirmDialog("Copiar último dia", "Este dia já tem registros. Copiar também os lançamentos de " + fmtBR(prev) + "?", "Copiar");
+        if (!ok) return;
+      }
+      if (!data.days[sheetKey]) data.days[sheetKey] = { blocks: [] };
+      dayBlocks(prev).forEach(function (block) {
+        data.days[sheetKey].blocks.push({
+          id: uid(),
+          partnerId: block.partnerId,
+          partnerName: block.partnerName,
+          times: {
+            entrada: block.times.entrada || "",
+            saidaAlm: block.times.saidaAlm || "",
+            retorno: block.times.retorno || "",
+            saida: block.times.saida || ""
+          },
+          note: block.note || ""
+        });
+      });
+      save();
+      renderSheetBlocks();
+      renderStats();
+      renderCalendar();
+      document.getElementById("daySheet").scrollTop = 0;
+      toast("Lançamentos de " + fmtBR(prev) + " copiados.", "ok");
     });
 
     document.getElementById("btnAddMore").addEventListener("click", function () {
@@ -1255,14 +1441,29 @@
         card.querySelector('[data-act="del"]').addEventListener("click", async function () {
           const ok = await confirmDialog("Excluir registro", "Excluir este registro de " + block.partnerName + "?", "Excluir");
           if (!ok) return;
-          data.days[sheetKey].blocks = data.days[sheetKey].blocks.filter(function (item) { return item.id !== block.id; });
-          if (!data.days[sheetKey].blocks.length) delete data.days[sheetKey];
+          const dayKey = sheetKey;
+          const removed = block;
+          const index = data.days[dayKey].blocks.findIndex(function (item) { return item.id === block.id; });
+          data.days[dayKey].blocks = data.days[dayKey].blocks.filter(function (item) { return item.id !== block.id; });
+          if (!data.days[dayKey].blocks.length) delete data.days[dayKey];
           if (editingId === block.id) resetBlockForm();
           save();
           renderSheetBlocks();
           renderStats();
           renderCalendar();
-          toast("Registro excluído.", "info");
+          toast("Registro excluído.", "info", {
+            label: "Desfazer",
+            onClick: function () {
+              if (!data.days[dayKey]) data.days[dayKey] = { blocks: [] };
+              const at = Math.max(0, Math.min(index, data.days[dayKey].blocks.length));
+              data.days[dayKey].blocks.splice(at, 0, removed);
+              save();
+              if (sheetKey === dayKey) renderSheetBlocks();
+              renderStats();
+              renderCalendar();
+              toast("Registro restaurado.", "ok");
+            }
+          });
         });
         wrap.appendChild(card);
       });
@@ -1340,7 +1541,7 @@
         refreshIcons();
         return;
       }
-      data.partners.forEach(function (partner) {
+      sortedPartners().forEach(function (partner) {
         const card = document.createElement("article");
         card.className = "partner-card";
         card.innerHTML =
@@ -1431,8 +1632,34 @@
       return rows;
     }
 
+    function blockMatchesReportFilter(block) {
+      const value = document.getElementById("repPartner").value || "todos";
+      if (value === "todos") return true;
+      const partner = partnerById(block.partnerId) || findPartnerByName(block.partnerName || "");
+      if (value === "avulsos") return !partner;
+      return Boolean(partner && partner.id === value);
+    }
+
+    function fillReportPartnerFilter() {
+      const sel = document.getElementById("repPartner");
+      const prev = sel.value || "todos";
+      sel.innerHTML = '<option value="todos">Todas as empresas e serviços</option>' +
+        sortedPartners().map(function (p) {
+          return '<option value="' + esc(p.id) + '">' + esc(p.name) + "</option>";
+        }).join("") +
+        '<option value="avulsos">Serviços sem parceiro cadastrado</option>';
+      if ([].some.call(sel.options, function (opt) { return opt.value === prev; })) sel.value = prev;
+    }
+
+    function defaultFileName() {
+      const range = currentRange();
+      if (!range) return "registro-de-horas";
+      return "Horas " + fmtBR(range.from).replace(/\//g, "-") + " a " + fmtBR(range.to).replace(/\//g, "-");
+    }
+
     function renderReport() {
       fillPartnerDatalist();
+      fillReportPartnerFilter();
       const range = currentRange();
       const body = document.getElementById("repTableBody");
       const empty = document.getElementById("repEmpty");
@@ -1458,7 +1685,11 @@
       empty.querySelector("span").textContent = 'Registre os pontos na aba Registrar Ponto e volte aqui para montar o relatório.';
 
       const keys = rangeKeys();
-      const rows = collectPeriod(keys);
+      const rows = collectPeriod(keys).filter(function (row) { return blockMatchesReportFilter(row.block); });
+      if (!rows.length && collectPeriod(keys).length) {
+        empty.querySelector("b").textContent = "Nenhum lançamento neste filtro";
+        empty.querySelector("span").textContent = "Troque a empresa do filtro ou volte para todas as empresas e serviços.";
+      }
       let totalMin = 0;
       let totalValue = 0;
       const daysWith = new Set();
@@ -1470,6 +1701,7 @@
         let dayMin = 0;
         let dayHas = false;
         blocks.forEach(function (block) {
+          if (!blockMatchesReportFilter(block)) return;
           const mins = blockMinutes(block);
           if (mins == null) return;
           dayHas = true;
@@ -1539,7 +1771,7 @@
       const sel = document.getElementById("earnPartner");
       const prev = sel.value;
       sel.innerHTML = '<option value="todos">Todos os parceiros</option>' +
-        data.partners.map(function (p) {
+        sortedPartners().map(function (p) {
           return '<option value="' + esc(p.id) + '">' + esc(p.name) + " — " + esc(money(p.rate)) + "/h</option>";
         }).join("") +
         '<option value="avulsos">Serviços sem parceiro cadastrado</option>';
@@ -1603,6 +1835,27 @@
     }
 
     document.getElementById("earnPartner").addEventListener("change", function () { renderEarnings(); });
+    document.getElementById("repPartner").addEventListener("change", renderReport);
+    document.querySelectorAll("[data-period]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const t = new Date();
+        let from;
+        let to = todayISO();
+        if (btn.dataset.period === "month") {
+          from = iso(t.getFullYear(), t.getMonth(), 1);
+        } else if (btn.dataset.period === "prev-month") {
+          const prev = new Date(t.getFullYear(), t.getMonth() - 1, 1);
+          from = iso(prev.getFullYear(), prev.getMonth(), 1);
+          to = iso(prev.getFullYear(), prev.getMonth(), new Date(prev.getFullYear(), prev.getMonth() + 1, 0).getDate());
+        } else {
+          const start = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 6);
+          from = iso(start.getFullYear(), start.getMonth(), start.getDate());
+        }
+        document.getElementById("repFrom").value = from;
+        document.getElementById("repTo").value = to;
+        renderReport();
+      });
+    });
     document.getElementById("btnApply").addEventListener("click", function () {
       renderReport();
       if (currentRange()) toast("Relatório atualizado.", "info");
@@ -1634,6 +1887,7 @@
         let dayMin = 0;
         let dayRows = 0;
         dayBlocks(key).forEach(function (block) {
+          if (!blockMatchesReportFilter(block)) return;
           const mins = blockMinutes(block);
           if (mins == null) return;
           dayMin += mins;
@@ -1661,20 +1915,38 @@
       ws["!cols"] = [{ wch: 16 }, { wch: 28 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 14 }];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Pontos");
-      XLSX.writeFile(wb, sanitizeFileName(document.getElementById("fileName").value) + ".xlsx");
+      const typedName = document.getElementById("fileName").value.trim();
+      XLSX.writeFile(wb, sanitizeFileName(typedName || defaultFileName()) + ".xlsx");
       toast("Planilha Excel baixada. Os valores não foram incluídos.", "ok");
     });
 
     /* Backup, restore e reset */
-    document.getElementById("btnBackup").addEventListener("click", function () {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    function backupBlob() {
+      return new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    }
+    function downloadBackup() {
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
+      link.href = URL.createObjectURL(backupBlob());
       link.download = "backup-ht-" + todayISO() + ".json";
       link.click();
       URL.revokeObjectURL(link.href);
       markBackupDone();
       toast("Backup baixado.", "ok");
+    }
+    document.getElementById("btnBackup").addEventListener("click", downloadBackup);
+    document.getElementById("btnShareBackup").addEventListener("click", async function () {
+      const file = new File([backupBlob()], "backup-ht-" + todayISO() + ".json", { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "Backup HT Hora Trabalhada" });
+          markBackupDone();
+          toast("Backup compartilhado.", "ok");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      downloadBackup();
     });
 
     document.getElementById("btnRestore").addEventListener("click", function () {
@@ -1714,6 +1986,7 @@
       data = emptyData();
       save();
       localStorage.removeItem(BACKUP_META_KEY);
+      localStorage.removeItem(PREFS_KEY);
       updateBackupBanner();
       resetPartnerForm();
       showView(currentView());
@@ -1739,8 +2012,23 @@
       if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
         navigator.serviceWorker.register("sw.js").catch(function () {});
       }
+      if (navigator.canShare) document.getElementById("btnShareBackup").hidden = false;
       refreshIcons();
     }
+
+    let installPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (ev) {
+      ev.preventDefault();
+      installPrompt = ev;
+      document.getElementById("btnInstall").hidden = false;
+    });
+    document.getElementById("btnInstall").addEventListener("click", async function () {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      document.getElementById("btnInstall").hidden = true;
+    });
 
     window.addEventListener("DOMContentLoaded", init);
   </script>

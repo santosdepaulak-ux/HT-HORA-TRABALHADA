@@ -1,5 +1,5 @@
 /* HT - Hora Trabalhada | Service worker (cache offline básico) */
-const CACHE = "ht-hora-trabalhada-v1";
+const CACHE = "ht-hora-trabalhada-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {

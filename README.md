@@ -28,8 +28,8 @@ Os dados ficam somente neste navegador (`localStorage`). Antes de trocar de apar
 ## Aba 1 — Registrar Ponto
 
 1. Confira os cartões de horas de hoje, horas do mês e quantidade de empresas.
-2. Navegue o calendário com as setas. Dias com lançamento ficam marcados em azul e mostram o total de horas.
-3. Toque em um dia. No celular abre um painel inferior; no computador, uma janela central.
+2. Navegue o calendário com as setas. **Ir para hoje** volta ao mês atual e **Lançar hoje** abre o dia de hoje.
+3. Toque em um dia. No celular abre um painel inferior; no computador, uma janela central. Os atalhos **Comercial 8h–17h**, **Só manhã** e **Só tarde** preenchem os horários. **Copiar último dia** repete os lançamentos do dia mais recente que já tenha registro.
 4. Informe a **Empresa / Serviço**: escolha um parceiro cadastrado ou digite um nome livre.
 5. Preencha:
    - Ponto de Entrada
@@ -39,7 +39,8 @@ Os dados ficam somente neste navegador (`localStorage`). Antes de trocar de apar
 6. A prévia mostra as horas calculadas enquanto você digita.
 7. **Salvar Registro** só fica ativo quando entrada, saída e empresa estão válidos.
 8. Use **Adicionar outro registro** para lançar mais de uma jornada no mesmo dia.
-9. Em cada cartão do dia, **Editar** reabre o formulário e **Excluir** pede confirmação.
+9. Em cada cartão do dia, **Editar** reabre o formulário e **Excluir** pede confirmação. Depois de excluir, **Desfazer** recupera o registro por alguns segundos.
+10. Se fechar o painel com um formulário ainda não salvo, o app pede confirmação. Horários que se cruzam no mesmo dia também pedem confirmação antes de salvar.
 
 ### Cálculo das horas
 
@@ -57,14 +58,14 @@ Os dados ficam somente neste navegador (`localStorage`). Antes de trocar de apar
 
 ## Aba 3 — Relatório
 
-1. O período padrão vai do primeiro dia do mês até hoje. A data **De** precisa ser menor ou igual a **Até**.
-2. Digite o **Nome a Enviar**. Esse texto vira o nome do arquivo Excel. Caracteres `\ / : * ? " < > |` são trocados por hífen.
+1. O período padrão vai do primeiro dia do mês até hoje. A data **De** precisa ser menor ou igual a **Até**. Os atalhos **Este mês**, **Mês passado** e **Últimos 7 dias** preenchem o período. O intervalo escolhido também aparece em `dd/mm/aaaa`.
+2. Digite o **Nome a Enviar**. Esse texto vira o nome do arquivo Excel. Se ficar em branco, o arquivo usa as datas do período. Caracteres `\ / : * ? " < > |` são trocados por hífen. O filtro de empresa vale para a tabela e para o Excel.
 3. Os cartões mostram dias lançados, total de horas, horas em decimal e a previsão de valor.
 4. A tabela lista cada batida, com subtotal por dia e **TOTAL GERAL**. Sem registros no período, aparece uma mensagem de estado vazio.
 5. **Baixar Excel** gera um `.xlsx` somente com a tabela de pontos. O cálculo de valores não entra no arquivo.
 6. Abaixo da tabela, escolha um parceiro ou **Todos os parceiros** para ver horas × valor da hora e o detalhe por dia. Serviços sem valor cadastrado aparecem com as horas, sem valor a receber.
 7. Em **Gerenciar dados**:
-   - **Baixar backup (JSON)** salva parceiros e lançamentos.
+   - **Baixar backup (JSON)** salva parceiros e lançamentos. No celular, **Compartilhar backup** envia o mesmo arquivo quando o aparelho permite.
    - **Restaurar backup** lê um arquivo JSON local e substitui os dados atuais, após confirmação.
    - **Zerar todos os dados** exige duas confirmações.
 
