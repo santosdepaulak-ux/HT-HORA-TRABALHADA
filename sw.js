@@ -1,6 +1,6 @@
 /* HT - Hora Trabalhada | Service worker (cache offline básico) */
-const CACHE = "ht-hora-trabalhada-v2";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE = "ht-hora-trabalhada-v3";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./vendor/jspdf.umd.min.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

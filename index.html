@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#04070e" />
-  <meta name="description" content="HT - Hora Trabalhada: controle de ponto, empresas parceiras e relatório de horas com exportação para Excel." />
+  <meta name="description" content="HT - Hora Trabalhada: controle de ponto, empresas parceiras e relatório de horas em PDF." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="vendor/jspdf.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
   <style>
     :root {
@@ -226,6 +226,36 @@
     .btn-sm { padding: 8px 12px; font-size: .76rem; border-radius: 12px; width: auto; }
     .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn-row .btn { width: auto; flex: 1 1 160px; }
+    .pdf-hero {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(420px 180px at 100% 0%, rgba(56, 189, 248, .22), transparent 60%),
+        linear-gradient(160deg, rgba(47, 123, 255, .22), rgba(13, 28, 58, .72));
+      border: 1px solid var(--line2); border-radius: 22px;
+      padding: 20px 18px 18px; margin-bottom: 16px;
+      box-shadow: 0 18px 40px rgba(47, 123, 255, .18);
+    }
+    .pdf-hero .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--blue2); margin-bottom: 8px;
+    }
+    .pdf-hero h3 { font-family: var(--font-display); font-size: 1.28rem; margin: 0 0 6px; }
+    .pdf-hero p { color: var(--muted); font-size: .88rem; line-height: 1.45; margin: 0 0 14px; }
+    .pdf-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .pdf-meta div { background: rgba(4, 7, 14, .35); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+    .pdf-meta span { display: block; color: var(--muted); font-size: .7rem; font-weight: 700; }
+    .pdf-meta b { display: block; margin-top: 3px; font-size: .92rem; }
+    .btn-pdf {
+      width: 100%; min-height: 58px; font-size: 1.05rem; border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(47, 123, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .35);
+    }
+    .btn-pdf svg { width: 20px; height: 20px; }
+    @media (max-width: 520px) {
+      .pdf-hero { padding: 16px 14px; }
+      .pdf-hero h3 { font-size: 1.15rem; }
+      .pdf-meta b { font-size: .82rem; }
+    }
 
     .field { margin-bottom: 13px; }
     .field label { display: block; font-size: .78rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
@@ -573,7 +603,24 @@
     <section id="view-relatorio" class="view" aria-labelledby="titleRelatorio">
       <div class="page-head">
         <h2 id="titleRelatorio">Relatório</h2>
-        <p>Filtre o período, confira os pontos e baixe a planilha. O valor a receber fica só nesta tela.</p>
+        <p>Escolha o período e gere o PDF para enviar à empresa. O valor a receber fica só nesta tela.</p>
+      </div>
+
+      <div class="pdf-hero">
+        <div class="eyebrow"><i data-lucide="file-text"></i> Documento para a empresa</div>
+        <h3>Relatório em PDF</h3>
+        <p>Toque em Gerar PDF para baixar a tabela pronta para o contratante: uma linha por dia, com entrada, saída e total de horas. Valores em reais não entram no arquivo.</p>
+        <button type="button" class="btn btn-primary btn-pdf" id="btnExport"><i data-lucide="file-down"></i> Gerar PDF</button>
+        <div class="pdf-meta" style="margin-top:14px">
+          <div><span>Período</span><b id="pdfPeriod">—</b></div>
+          <div><span>Total de horas</span><b id="pdfHours">0h00</b></div>
+          <div><span>Empresa</span><b id="pdfPartner">Todas</b></div>
+          <div><span>Arquivo</span><b id="pdfFile">registro-de-horas.pdf</b></div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="fileName">Nome a Enviar</label>
+          <input class="input" id="fileName" maxlength="80" placeholder="Ex.: Horas dezembro 2026" />
+        </div>
       </div>
 
       <div class="card">
@@ -597,18 +644,13 @@
         </div>
         <div class="field">
           <label for="repPartner">Filtrar por empresa</label>
-          <p class="small muted" style="margin:-2px 0 6px">O filtro vale para os totais, a tabela e o Excel.</p>
+          <p class="small muted" style="margin:-2px 0 6px">O filtro vale para os totais, a tabela e o PDF.</p>
           <select class="input" id="repPartner">
             <option value="todos">Todas as empresas e serviços</option>
           </select>
         </div>
-        <div class="field">
-          <label for="fileName">Nome a Enviar</label>
-          <input class="input" id="fileName" maxlength="80" placeholder="Ex.: Horas dezembro 2026" />
-        </div>
         <div class="btn-row">
           <button type="button" class="btn btn-ghost" id="btnApply"><i data-lucide="refresh-ccw"></i> Atualizar</button>
-          <button type="button" class="btn btn-primary" id="btnExport"><i data-lucide="download"></i> Baixar Excel</button>
         </div>
       </div>
 
@@ -656,7 +698,7 @@
           <select class="input" id="earnPartner"></select>
         </div>
         <div id="earnResult"></div>
-        <div class="note-soft"><i data-lucide="info"></i><span>Este cálculo de valores <b>não é exportado no Excel</b>. A planilha contém apenas a tabela de pontos.</span></div>
+        <div class="note-soft"><i data-lucide="info"></i><span>Este cálculo de valores <b>não é exportado no PDF</b>. O documento enviado à empresa contém apenas os pontos e as horas.</span></div>
       </div>
 
       <div class="card">
@@ -1657,6 +1699,23 @@
       return "Horas " + fmtBR(range.from).replace(/\//g, "-") + " a " + fmtBR(range.to).replace(/\//g, "-");
     }
 
+    function reportPartnerLabel() {
+      const value = document.getElementById("repPartner").value || "todos";
+      if (value === "todos") return "Todas as empresas";
+      if (value === "avulsos") return "Serviços avulsos";
+      const partner = partnerById(value);
+      return partner ? partner.name : "Todas as empresas";
+    }
+
+    function updatePdfHero(totalMin) {
+      const range = currentRange();
+      const typed = document.getElementById("fileName").value.trim();
+      document.getElementById("pdfPeriod").textContent = range ? (fmtBR(range.from) + " a " + fmtBR(range.to)) : "Período inválido";
+      document.getElementById("pdfHours").textContent = fmtHM(totalMin || 0) + " · " + fmtDec(totalMin || 0);
+      document.getElementById("pdfPartner").textContent = reportPartnerLabel();
+      document.getElementById("pdfFile").textContent = sanitizeFileName(typed || defaultFileName()) + ".pdf";
+    }
+
     function renderReport() {
       fillPartnerDatalist();
       fillReportPartnerFilter();
@@ -1675,6 +1734,7 @@
         document.getElementById("chipHours").textContent = "0h00";
         document.getElementById("chipDec").textContent = "0,00 h";
         document.getElementById("chipValue").textContent = money(0);
+        updatePdfHero(0);
         document.getElementById("partnerSummary").innerHTML = '<div class="empty" style="padding:12px"><b>Sem resumo</b><span>Corrija o período para ver os totais.</span></div>';
         renderEarnings([]);
         refreshIcons();
@@ -1748,6 +1808,7 @@
 
       document.getElementById("chipDays").textContent = String(daysWith.size);
       document.getElementById("chipHours").textContent = fmtHM(totalMin);
+      updatePdfHero(totalMin);
       document.getElementById("chipDec").textContent = fmtDec(totalMin);
       document.getElementById("chipValue").textContent = money(totalValue);
 
@@ -1864,60 +1925,236 @@
       document.getElementById(id).addEventListener("change", renderReport);
     });
 
-    /* Exportação Excel: somente a tabela de pontos. Valores ficam de fora. */
+    /* Exportação PDF: somente os pontos e as horas. Valores ficam de fora. */
     function sanitizeFileName(name) {
       const cleaned = String(name || "").trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").replace(/\.+$/g, "");
       return cleaned || "registro-de-horas";
     }
 
+    function joinDayValues(values) {
+      if (!values.length) return "—";
+      if (values.every(function (value) { return !value; })) return "—";
+      return values.map(function (value) { return value || "—"; }).join(" / ");
+    }
+
+    function collectPdfLines() {
+      const lines = [];
+      let totalMin = 0;
+      rangeKeys().forEach(function (key) {
+        const blocks = dayBlocks(key).filter(function (block) {
+          return blockMatchesReportFilter(block) && blockMinutes(block) != null;
+        });
+        if (!blocks.length) return;
+        const mins = blocks.reduce(function (sum, block) { return sum + blockMinutes(block); }, 0);
+        totalMin += mins;
+        const names = [];
+        blocks.forEach(function (block) {
+          if (names.indexOf(block.partnerName) < 0) names.push(block.partnerName);
+        });
+        lines.push({
+          key: key,
+          empresa: names.join(" / "),
+          entrada: joinDayValues(blocks.map(function (block) { return block.times.entrada; })),
+          saidaAlm: joinDayValues(blocks.map(function (block) { return block.times.saidaAlm; })),
+          retorno: joinDayValues(blocks.map(function (block) { return block.times.retorno; })),
+          saida: joinDayValues(blocks.map(function (block) { return block.times.saida; })),
+          mins: mins
+        });
+      });
+      return { lines: lines, totalMin: totalMin, days: lines.length };
+    }
+
+    function pdfText(doc, text, maxWidth) {
+      const value = String(text == null ? "" : text);
+      if (doc.getTextWidth(value) <= maxWidth) return value;
+      let cut = value;
+      while (cut.length && doc.getTextWidth(cut + "...") > maxWidth) cut = cut.slice(0, -1);
+      return cut + "...";
+    }
+
+    function drawPdfChrome(doc, page, pages, range) {
+      const w = doc.internal.pageSize.getWidth();
+      const h = doc.internal.pageSize.getHeight();
+      doc.setFillColor(4, 7, 14);
+      doc.rect(0, 0, w, h, "F");
+      doc.setFillColor(13, 28, 58);
+      doc.rect(0, 0, w, 34, "F");
+      doc.setFillColor(47, 123, 255);
+      doc.roundedRect(12, 8, 18, 18, 4, 4, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("HT", 21, 19.5, { align: "center" });
+      doc.setFontSize(16);
+      doc.setTextColor(56, 189, 248);
+      doc.text("HT", 36, 16);
+      doc.setTextColor(255, 255, 255);
+      doc.text("HORA TRABALHADA", 48, 16);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(183, 198, 228);
+      doc.text("Relatório de horas para a empresa parceira", 36, 24);
+      doc.setFontSize(9);
+      doc.text(fmtBR(range.from) + "  a  " + fmtBR(range.to), w - 14, 16, { align: "right" });
+      doc.text("Página " + page + " de " + pages, w - 14, 24, { align: "right" });
+      doc.setFillColor(47, 123, 255);
+      doc.rect(0, 34, w, 1.2, "F");
+      doc.setFillColor(10, 20, 40);
+      doc.rect(0, h - 12, w, 12, "F");
+      doc.setFontSize(8);
+      doc.setTextColor(142, 163, 200);
+      doc.text("Documento de pontos e horas. Valores em reais não fazem parte deste relatório.", 14, h - 5);
+    }
+
+    function buildReportPdf() {
+      const api = window.jspdf;
+      if (!api || !api.jsPDF) return null;
+      const range = currentRange();
+      if (!range) return null;
+      const report = collectPdfLines();
+      if (!report.lines.length) return { empty: true };
+
+      const doc = new api.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const w = doc.internal.pageSize.getWidth();
+      const cols = [
+        { key: "data", label: "DATA", x: 14, width: 32 },
+        { key: "empresa", label: "EMPRESA / SERVIÇO", x: 46, width: 78 },
+        { key: "entrada", label: "ENTRADA", x: 126, width: 28 },
+        { key: "almoco", label: "SAÍDA ALMOÇO", x: 154, width: 34 },
+        { key: "retorno", label: "RETORNO", x: 188, width: 28 },
+        { key: "saida", label: "SAÍDA", x: 216, width: 28 },
+        { key: "horas", label: "HORAS", x: 244, width: 38 }
+      ];
+      const rowH = 10;
+      const bottom = 196;
+      const tableRight = 282;
+      let page = 1;
+      let y = 0;
+
+      function drawTableGrid(top, height) {
+        doc.setDrawColor(56, 189, 248);
+        doc.setLineWidth(0.3);
+        doc.rect(14, top, tableRight - 14, height);
+        cols.forEach(function (col, index) {
+          if (index === 0) return;
+          doc.line(col.x, top, col.x, top + height);
+        });
+      }
+
+      function startPage(isFirst) {
+        if (!isFirst) doc.addPage();
+        drawPdfChrome(doc, page, 1, range);
+        y = 44;
+        if (isFirst) {
+          doc.setFillColor(10, 20, 40);
+          doc.roundedRect(14, 40, w - 28, 22, 3, 3, "F");
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(8);
+          doc.setTextColor(142, 163, 200);
+          doc.text("EMPRESA", 20, 48);
+          doc.text("DIAS", 118, 48);
+          doc.text("TOTAL DE HORAS", 158, 48);
+          doc.text("HORAS EM DECIMAL", 214, 48);
+          doc.setFontSize(12);
+          doc.setTextColor(238, 244, 255);
+          doc.text(pdfText(doc, reportPartnerLabel(), 88), 20, 56);
+          doc.text(String(report.days), 118, 56);
+          doc.setTextColor(56, 189, 248);
+          doc.text(fmtHM(report.totalMin), 158, 56);
+          doc.text(fmtDec(report.totalMin), 214, 56);
+          y = 70;
+        }
+        const headerTop = y;
+        doc.setFillColor(47, 123, 255);
+        doc.rect(14, y, tableRight - 14, 10, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(255, 255, 255);
+        cols.forEach(function (col) {
+          doc.text(col.label, col.key === "horas" ? col.x + col.width - 2 : col.x + 2, y + 6.5, { align: col.key === "horas" ? "right" : "left" });
+        });
+        drawTableGrid(headerTop, 10);
+        y += 10;
+      }
+
+      startPage(true);
+      report.lines.forEach(function (line, index) {
+        if (y + rowH > bottom) {
+          page += 1;
+          startPage(false);
+        }
+        doc.setFillColor(index % 2 === 0 ? 8 : 13, index % 2 === 0 ? 14 : 28, index % 2 === 0 ? 28 : 58);
+        doc.rect(14, y, tableRight - 14, rowH, "F");
+        const values = [
+          fmtBR(line.key),
+          line.empresa,
+          line.entrada,
+          line.saidaAlm,
+          line.retorno,
+          line.saida,
+          fmtHM(line.mins)
+        ];
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.setTextColor(238, 244, 255);
+        cols.forEach(function (col, i) {
+          const text = pdfText(doc, values[i], col.width - 4);
+          doc.text(text, col.key === "horas" ? col.x + col.width - 2 : col.x + 2, y + 6.6, { align: col.key === "horas" ? "right" : "left" });
+        });
+        drawTableGrid(y, rowH);
+        y += rowH;
+      });
+
+      if (y + 14 > bottom) {
+        page += 1;
+        startPage(false);
+      }
+      doc.setFillColor(47, 123, 255);
+      doc.roundedRect(14, y + 3, w - 28, 12, 2, 2, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(255, 255, 255);
+      doc.text("TOTAL GERAL", 18, y + 11);
+      doc.text(fmtHM(report.totalMin) + "   ·   " + fmtDec(report.totalMin), w - 18, y + 11, { align: "right" });
+
+      const pages = doc.getNumberOfPages();
+      for (let i = 1; i <= pages; i++) {
+        doc.setPage(i);
+        doc.setFillColor(13, 28, 58);
+        doc.rect(w - 62, 18, 50, 8, "F");
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(183, 198, 228);
+        doc.text("Página " + i + " de " + pages, w - 14, 24, { align: "right" });
+      }
+      return { doc: doc, report: report };
+    }
+
+    document.getElementById("fileName").addEventListener("input", function () {
+      updatePdfHero(Number(String(document.getElementById("chipHours").textContent).replace(/\D/g, "")) ? 0 : 0);
+      const hoursText = document.getElementById("chipHours").textContent;
+      const match = hoursText.match(/(\d+)h(\d+)/);
+      const mins = match ? Number(match[1]) * 60 + Number(match[2]) : 0;
+      updatePdfHero(mins);
+    });
+
     document.getElementById("btnExport").addEventListener("click", function () {
-      if (typeof XLSX === "undefined") {
-        toast("A biblioteca de Excel não carregou. Verifique a internet e tente de novo.", "err");
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        toast("Não foi possível preparar o PDF. Recarregue a página e tente de novo.", "err");
         return;
       }
       if (!currentRange()) {
-        toast("Corrija o período antes de exportar.", "err");
+        toast("Corrija o período antes de gerar o PDF.", "err");
         return;
       }
-      const keys = rangeKeys();
-      const sheet = [["Data", "Empresa / Serviço", "Entrada", "Saída Almoço", "Retorno", "Saída", "Horas"]];
-      let totalMin = 0;
-      let exported = 0;
-      keys.forEach(function (key) {
-        let dayMin = 0;
-        let dayRows = 0;
-        dayBlocks(key).forEach(function (block) {
-          if (!blockMatchesReportFilter(block)) return;
-          const mins = blockMinutes(block);
-          if (mins == null) return;
-          dayMin += mins;
-          totalMin += mins;
-          dayRows += 1;
-          exported += 1;
-          sheet.push([
-            fmtBR(key),
-            block.partnerName,
-            block.times.entrada || "",
-            block.times.saidaAlm || "",
-            block.times.retorno || "",
-            block.times.saida || "",
-            fmtHM(mins)
-          ]);
-        });
-        if (dayRows) sheet.push(["Subtotal " + fmtBR(key), "", "", "", "", "", fmtHM(dayMin)]);
-      });
-      if (!exported) {
-        toast("Não há pontos para exportar neste período.", "err");
+      const built = buildReportPdf();
+      if (!built || built.empty) {
+        toast("Não há pontos para colocar no PDF neste período.", "err");
         return;
       }
-      sheet.push(["TOTAL GERAL", "", "", "", "", "", fmtHM(totalMin)]);
-      const ws = XLSX.utils.aoa_to_sheet(sheet);
-      ws["!cols"] = [{ wch: 16 }, { wch: 28 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 14 }];
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Pontos");
       const typedName = document.getElementById("fileName").value.trim();
-      XLSX.writeFile(wb, sanitizeFileName(typedName || defaultFileName()) + ".xlsx");
-      toast("Planilha Excel baixada. Os valores não foram incluídos.", "ok");
+      built.doc.save(sanitizeFileName(typedName || defaultFileName()) + ".pdf");
+      toast("PDF gerado. Os valores em reais não foram incluídos.", "ok");
     });
 
     /* Backup, restore e reset */
