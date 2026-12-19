@@ -33,7 +33,9 @@ Ao abrir o app, a primeira tela é sempre o **Início**.
 2. A mensagem de força e reconhecimento muda a cada 5 minutos. Há centenas de mensagens salvas no próprio app.
 3. No centro, em branco e com luz, aparece uma palavra de Deus. Ela também muda a cada 5 minutos.
 4. Abaixo fica a frase **Bom Trabalho, Pai**, com destaque em **Pai**.
-5. O botão **Registrar ponto** leva ao calendário. As outras abas continuam na navegação.
+5. O resumo do dia mostra as horas de hoje, a empresa e se o ponto está aberto.
+6. Os botões **Cheguei**, **Saí para o almoço**, **Voltei** e **Encerrei** gravam o horário de Brasília na hora.
+7. O botão **Registrar ponto** leva ao calendário. As outras abas continuam na navegação.
 
 ## Aba 1 — Registrar Ponto
 
@@ -77,7 +79,7 @@ Ao abrir o app, a primeira tela é sempre o **Início**.
 
 1. O período padrão vai do primeiro dia do mês até hoje. A data **De** precisa ser menor ou igual a **Até**. Os atalhos **Este mês**, **Mês passado** e **Últimos 7 dias** preenchem o período. O intervalo escolhido também aparece em `dd/mm/aaaa`.
 2. No topo da aba, confira o período, o total de horas e digite o **Nome a Enviar**. Esse texto vira o nome do PDF. Se ficar em branco, o arquivo usa as datas do período. Caracteres `\ / : * ? " < > |` são trocados por hífen.
-3. **Gerar PDF** cria a tabela pronta para o contratante: uma linha por dia, com entrada, saída de almoço, retorno, saída e total de horas. O cálculo de valores não entra no arquivo.
+3. **Gerar PDF** cria a tabela pronta para o contratante: uma linha por dia, com entrada, saída de almoço, retorno, saída e total de horas. O cálculo de valores não entra no arquivo. **Enviar PDF no WhatsApp** abre o compartilhamento do celular; se o aparelho não permitir, o arquivo é baixado para anexar na conversa.
 4. Os cartões mostram dias lançados, total de horas, horas em decimal e a previsão de valor.
 5. A tabela lista cada batida, com subtotal por dia e **TOTAL GERAL**. Sem registros no período, aparece uma mensagem de estado vazio. O filtro de empresa vale para os totais, a tabela e o PDF.
 6. Abaixo da tabela, escolha um parceiro ou **Todos os parceiros** para ver horas × valor da hora e o detalhe por dia. Serviços sem valor cadastrado aparecem com as horas, sem valor a receber.
@@ -86,7 +88,11 @@ Ao abrir o app, a primeira tela é sempre o **Início**.
    - **Restaurar backup** lê um arquivo JSON local e substitui os dados atuais, após confirmação.
    - **Zerar todos os dados** exige duas confirmações.
 
-Se houver dados e o último backup estiver desatualizado, o app mostra um aviso para baixar uma cópia.
+Se houver dados e o último backup estiver desatualizado, ou tiver mais de 1 dia, o app mostra um aviso para baixar uma cópia.
+
+No calendário, cada dia com lançamento mostra as horas e a cor da empresa. Feriados nacionais e pontos facultativos aparecem em todos os anos. Se houver horas em um feriado, o app avisa e recomenda cobrar adicional.
+
+Em **Relatório → Gerenciar dados**, você pode criar um código de 4 a 8 números. Com o código salvo, o app pede esse código ao abrir. Se esquecer, **Esqueci o código** remove o código e mantém os pontos.
 
 ## Arquivos
 
@@ -96,6 +102,9 @@ vendor/jspdf.umd.min.js Biblioteca local para gerar o PDF
 manifest.json           Instalação como PWA
 sw.js                   Cache offline básico
 icon.svg                Ícone do app
+icon-192.png            Ícone para a tela do celular
+icon-512.png            Ícone grande
+apple-touch-icon.png    Ícone do iPhone
 README.md               Este guia
 ```
 

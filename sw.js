@@ -1,6 +1,6 @@
 /* HT - Hora Trabalhada | Service worker (cache offline básico) */
-const CACHE = "ht-hora-trabalhada-v5";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./mensagens.js", "./vendor/jspdf.umd.min.js"];
+const CACHE = "ht-hora-trabalhada-v6";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png", "./apple-touch-icon.png", "./mensagens.js", "./vendor/jspdf.umd.min.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
