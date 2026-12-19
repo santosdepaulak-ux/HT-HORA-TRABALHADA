@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>HT · HORA TRABALHADA</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -134,14 +134,24 @@
     .view.active { display: block; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-    .page-head { margin: 22px 4px 16px; }
+    .page-head {
+      margin: 22px 0 16px; padding: 16px 18px; border-radius: 20px;
+      background:
+        radial-gradient(420px 120px at 0% 0%, rgba(56, 189, 248, .18), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(47, 123, 255, .08));
+      border: 1px solid rgba(186, 214, 255, .24);
+      box-shadow: 0 16px 40px rgba(2, 8, 23, .35), inset 0 1px 0 rgba(255, 255, 255, .1);
+    }
     .page-head h2 { font-family: var(--font-display); font-size: clamp(1.2rem, 2.4vw, 1.45rem); }
     .page-head p { color: var(--muted); font-size: .86rem; margin-top: 4px; }
 
     .card {
-      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      background:
+        radial-gradient(280px 120px at 100% 0%, rgba(56, 189, 248, .12), transparent 55%),
+        linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(148, 180, 255, .05));
+      border: 1px solid rgba(186, 214, 255, .26); border-radius: var(--radius);
       padding: 18px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      box-shadow: var(--shadow); margin-bottom: 16px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .08); margin-bottom: 16px;
     }
     .card h3 { font-size: .95rem; display: flex; align-items: center; gap: 9px; margin-bottom: 14px; font-family: var(--font-display); }
     .card h3 svg { width: 18px; height: 18px; color: var(--blue2); }
@@ -191,12 +201,15 @@
       gap: 2px; transition: .2s ease; padding: 6px 2px;
     }
     .cal-day .hrs { font-size: .62rem; color: var(--blue2); font-weight: 800; }
-    .cal-day .mark { width: 6px; height: 6px; border-radius: 50%; background: var(--blue2); }
+    .cal-day .mark { width: 8px; height: 8px; border-radius: 50%; background: var(--partner, var(--blue2)); box-shadow: 0 0 8px var(--partner, var(--blue2)); }
+    .cal-day .holi { font-size: .52rem; color: #fde68a; font-weight: 800; letter-spacing: .02em; }
     .cal-day.other { visibility: hidden; pointer-events: none; }
-    .cal-day.has { background: linear-gradient(160deg, rgba(47, 123, 255, .24), rgba(56, 189, 248, .1)); border-color: var(--line2); }
+    .cal-day.has { background: linear-gradient(160deg, rgba(47, 123, 255, .24), rgba(56, 189, 248, .1)); border-color: var(--partner, var(--line2)); }
+    .cal-day.holiday { box-shadow: inset 0 0 0 1px rgba(251, 191, 36, .55); }
     .cal-day.today { border-color: var(--blue2); box-shadow: 0 0 0 1px var(--blue2) inset, 0 6px 18px rgba(56, 189, 248, .22); }
     .cal-day.sel { background: linear-gradient(135deg, var(--blue), #1d6ef2); color: #fff; }
-    .cal-day.sel .hrs, .cal-day.sel .mark { color: #e0f2fe; background: #fff; }
+    .cal-day.sel .hrs, .cal-day.sel .holi { color: #e0f2fe; }
+    .cal-day.sel .mark { background: #fff; }
     .cal-day:active { transform: scale(.94); }
     .cal-tools, .quick-row, .period-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
     .chip-btn {
@@ -446,7 +459,7 @@
 
     #toastRoot {
       position: fixed; top: calc(78px + env(safe-area-inset-top, 0)); left: 50%;
-      transform: translateX(-50%); z-index: 99; display: flex; flex-direction: column; gap: 8px;
+      transform: translateX(-50%); z-index: 150; display: flex; flex-direction: column; gap: 8px;
       width: min(92vw, 420px); pointer-events: none;
     }
     .toast { pointer-events: none; }
@@ -468,7 +481,7 @@
     @keyframes toastIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
 
     .modal-overlay {
-      position: fixed; inset: 0; z-index: 80; display: none; place-items: center;
+      position: fixed; inset: 0; z-index: 140; display: none; place-items: center;
       background: rgba(2, 6, 15, .72); padding: 20px; backdrop-filter: blur(6px);
     }
     .modal-overlay.open { display: grid; }
@@ -632,6 +645,49 @@
     .home-note { position: relative; z-index: 1; color: var(--faint); font-size: .74rem; margin-top: 8px; }
     .home-actions { position: relative; z-index: 1; margin-top: 18px; display: flex; justify-content: center; }
     .home-actions .btn { width: auto; min-width: 210px; }
+    .punch-card, .day-summary, .holiday-alert {
+      position: relative; z-index: 1; margin: 16px auto 0; max-width: 680px; text-align: left;
+      padding: 14px; border-radius: 18px;
+      background: rgba(4, 10, 24, .45); border: 1px solid rgba(186, 214, 255, .22);
+    }
+    .punch-card label { display: block; font-size: .74rem; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    .punch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .punch-btn {
+      min-height: 64px; border: 0; border-radius: 16px; cursor: pointer;
+      font-family: var(--font); font-weight: 800; font-size: .95rem; color: #fff;
+      background: linear-gradient(135deg, #2f7bff, #1d6ef2);
+      box-shadow: 0 10px 24px rgba(47, 123, 255, .28);
+    }
+    .punch-btn:disabled { opacity: .62; cursor: not-allowed; box-shadow: none; color: #e8f1ff; }
+    .punch-btn.alt { background: linear-gradient(135deg, #0e7490, #155e75); }
+    .day-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .day-summary div { background: rgba(255, 255, 255, .05); border-radius: 14px; padding: 10px; }
+    .day-summary span { display: block; color: var(--muted); font-size: .68rem; font-weight: 700; }
+    .day-summary b { display: block; margin-top: 4px; font-size: .86rem; }
+    .holiday-alert { color: #fde68a; font-size: .84rem; line-height: 1.4; }
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 120; display: none; place-items: center;
+      background: #04070e; padding: 20px;
+    }
+    .lock-screen.open { display: grid; }
+    body.locked .topbar, body.locked .app, body.locked .tabbar, body.locked .blob { visibility: hidden; }
+    .lock-card {
+      width: min(380px, 100%); padding: 22px; border-radius: 22px;
+      background: linear-gradient(180deg, #10203f, #0a1428); border: 1px solid var(--line2);
+    }
+    .lock-card h2 { font-family: var(--font-display); margin-bottom: 8px; }
+    .lock-card p { color: var(--muted); font-size: .86rem; margin-bottom: 14px; }
+    @media (max-width: 520px) {
+      .home-stage { margin-top: 10px; padding: 12px 12px 16px; }
+      .home-day { margin-top: 4px; font-size: 1.15rem; }
+      .home-time { font-size: 2.15rem; margin-top: 4px; }
+      .day-summary { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+      .day-summary div { padding: 8px 6px; }
+      .day-summary b { font-size: .74rem; }
+      .punch-card, .holiday-alert { margin-top: 10px; padding: 10px; }
+      .punch-grid { gap: 8px; margin-top: 8px; }
+      .punch-btn { min-height: 56px; font-size: .86rem; }
+    }
     .home-stage.is-changing .home-force,
     .home-stage.is-changing .word-card { opacity: .15; }
     body.on-home #backupBanner { display: none !important; }
@@ -680,6 +736,22 @@
         <p class="home-date" id="homeDate">—</p>
         <p class="home-time" id="homeTime" aria-live="off">--:--:--</p>
         <p class="home-tz">Horário de Brasília</p>
+        <div class="day-summary" id="daySummary">
+          <div><span>Horas de hoje</span><b id="sumHours">0h00</b></div>
+          <div><span>Empresa</span><b id="sumCompany">—</b></div>
+          <div><span>Ponto</span><b id="sumStatus">Sem ponto aberto</b></div>
+        </div>
+        <div class="holiday-alert" id="holidayAlert" hidden></div>
+        <div class="punch-card">
+          <label for="punchPartner">Empresa deste ponto</label>
+          <select class="input" id="punchPartner"></select>
+          <div class="punch-grid">
+            <button type="button" class="punch-btn" id="btnCheguei">Cheguei</button>
+            <button type="button" class="punch-btn alt" id="btnAlmoco">Saí para o almoço</button>
+            <button type="button" class="punch-btn alt" id="btnVoltei">Voltei</button>
+            <button type="button" class="punch-btn" id="btnEncerrei">Encerrei</button>
+          </div>
+        </div>
         <p class="home-force" id="homeForce" aria-live="polite">—</p>
         <figure class="word-card">
           <span class="word-label">Palavra de Deus</span>
@@ -698,7 +770,7 @@
     <section id="view-ponto" class="view" aria-labelledby="titlePonto">
       <div class="page-head">
         <h2 id="titlePonto">Registrar Ponto</h2>
-        <p>Toque em um dia do mês para lançar, editar ou conferir os horários.</p>
+        <p>Toque no dia para lançar ou conferir os horários.</p>
       </div>
 
       <div class="stats">
@@ -739,7 +811,8 @@
         <div class="cal-grid" id="calGrid" role="grid" aria-label="Calendário do mês"></div>
         <div class="legend">
           <span><i class="dot"></i> Dia com lançamentos</span>
-          <span>O dia de hoje fica com contorno azul. Toque no dia para abrir o painel.</span>
+          <span><i class="dot" style="background:#fbbf24"></i> Feriado</span>
+          <span>A cor marca a empresa. O dia de hoje fica com contorno azul.</span>
         </div>
       </div>
     </section>
@@ -748,7 +821,7 @@
     <section id="view-empresas" class="view" aria-labelledby="titleEmpresas">
       <div class="page-head">
         <h2 id="titleEmpresas">Empresas Parceiras</h2>
-        <p>Cadastre o valor da hora e se o serviço é contrato fechado ou autônomo.</p>
+        <p>Valor da hora, contrato ou autônomo.</p>
       </div>
 
       <div class="card">
@@ -793,7 +866,7 @@
     <section id="view-contatos" class="view" aria-labelledby="titleContatos">
       <div class="page-head">
         <h2 id="titleContatos">Contatos</h2>
-        <p>Cadastre o WhatsApp de cada contratante. O número fica salvo junto com os demais dados.</p>
+        <p>WhatsApp de cada contratante, salvo neste aparelho.</p>
       </div>
       <div class="card">
         <h3><i data-lucide="shield-check"></i> Salvamento neste aparelho</h3>
@@ -810,7 +883,7 @@
     <section id="view-relatorio" class="view" aria-labelledby="titleRelatorio">
       <div class="page-head">
         <h2 id="titleRelatorio">Relatório</h2>
-        <p>Escolha o período e gere o PDF para enviar à empresa. O valor a receber fica só nesta tela.</p>
+        <p>Gere o PDF do período. O valor a receber fica só nesta tela.</p>
       </div>
 
       <div class="pdf-hero">
@@ -818,6 +891,7 @@
         <h3>Relatório em PDF</h3>
         <p>Toque em Gerar PDF para baixar a tabela pronta para o contratante: uma linha por dia, com entrada, saída e total de horas. Valores em reais não entram no arquivo.</p>
         <button type="button" class="btn btn-primary btn-pdf" id="btnExport"><i data-lucide="file-down"></i> Gerar PDF</button>
+        <button type="button" class="btn btn-ghost" id="btnSharePdf" style="margin-top:10px"><i data-lucide="share-2"></i> Enviar PDF no WhatsApp</button>
         <div class="pdf-meta" style="margin-top:14px">
           <div><span>Período</span><b id="pdfPeriod">—</b></div>
           <div><span>Total de horas</span><b id="pdfHours">0h00</b></div>
@@ -916,6 +990,16 @@
           <button type="button" class="btn btn-ghost" id="btnRestore"><i data-lucide="upload"></i> Restaurar backup</button>
           <button type="button" class="btn btn-danger" id="btnReset"><i data-lucide="trash-2"></i> Zerar todos os dados</button>
         </div>
+        <div class="field" style="margin-top:14px">
+          <label for="pinNew">Código para abrir o app</label>
+          <input class="input" id="pinNew" inputmode="numeric" maxlength="8" placeholder="4 a 8 números" autocomplete="off" />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="btnSavePin">Salvar código</button>
+          <button type="button" class="btn btn-ghost" id="btnClearPin">Remover código</button>
+          <button type="button" class="btn btn-ghost" id="btnAskNotify">Ativar avisos de feriado</button>
+        </div>
+        <p class="note-soft" id="backupAge"><i data-lucide="info"></i><span>Os dados ficam somente neste aparelho.</span></p>
         <input type="file" id="fileRestore" accept="application/json,.json" hidden />
         <p class="note-soft"><i data-lucide="info"></i><span>Os dados ficam salvos somente neste navegador. Faça backup antes de trocar de aparelho ou limpar os dados do site.</span></p>
       </div>
@@ -1002,6 +1086,19 @@
   </nav>
 
   <div id="toastRoot" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <div class="lock-card">
+      <h2 id="lockTitle">Código do app</h2>
+      <p>Digite o código para abrir o HT Hora Trabalhada.</p>
+      <div class="field">
+        <label for="pinEntry">Código</label>
+        <input class="input" id="pinEntry" inputmode="numeric" maxlength="8" autocomplete="off" />
+      </div>
+      <button type="button" class="btn btn-primary" id="btnUnlock">Abrir</button>
+      <button type="button" class="btn btn-ghost" id="btnForgotPin" style="margin-top:8px">Esqueci o código</button>
+    </div>
+  </div>
 
   <script>
     "use strict";
@@ -1194,11 +1291,27 @@
       updateBackupBanner();
     }
 
+    function backupIsOld() {
+      const meta = readBackupMeta();
+      if (!meta || !meta.at) return true;
+      const age = Date.now() - new Date(meta.at).getTime();
+      return !Number.isFinite(age) || age > 24 * 60 * 60 * 1000;
+    }
+
     function updateBackupBanner() {
       const banner = document.getElementById("backupBanner");
       const meta = readBackupMeta();
-      const stale = hasAnyData() && (!meta || meta.fingerprint !== dataFingerprint());
-      banner.classList.toggle("show", stale);
+      const changed = hasAnyData() && (!meta || meta.fingerprint !== dataFingerprint());
+      const old = hasAnyData() && backupIsOld();
+      banner.classList.toggle("show", changed || old);
+      const age = document.getElementById("backupAge");
+      if (age) {
+        const when = meta && meta.at ? new Date(meta.at) : null;
+        const label = when && !Number.isNaN(when.getTime())
+          ? "Último backup: " + when.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) + "."
+          : "Ainda não há backup neste aparelho.";
+        age.querySelector("span").textContent = label + " Os dados ficam somente neste aparelho. Se o backup tiver mais de 1 dia, o app lembra de salvar uma cópia.";
+      }
     }
 
     /* ============================================================
@@ -1210,8 +1323,12 @@
     function pad(n) { return String(n).padStart(2, "0"); }
     function iso(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
     function todayISO() {
-      const t = new Date();
-      return iso(t.getFullYear(), t.getMonth(), t.getDate());
+      const parts = brasiliaParts();
+      return parts.year + "-" + parts.month + "-" + parts.day;
+    }
+    function nowHM() {
+      const parts = brasiliaParts();
+      return parts.hour + ":" + parts.minute;
     }
     function parseISO(s) {
       const parts = s.split("-").map(Number);
@@ -1360,7 +1477,7 @@
         if (active) btn.setAttribute("aria-current", "page");
         else btn.removeAttribute("aria-current");
       });
-      if (name === "inicio") { renderHome(true); }
+      if (name === "inicio") { renderHome(true); renderDaySummary(); fillPunchPartners(); }
       if (name === "ponto") { renderStats(); renderCalendar(); }
       if (name === "empresas") { renderPartners(); fillPartnerDatalist(); }
       if (name === "contatos") { renderContacts(); updateSaveStatus(); }
@@ -1377,8 +1494,8 @@
        Aba 1 — calendário, resumos e painel do dia
        ============================================================ */
     let cal = (function () {
-      const t = new Date();
-      return { y: t.getFullYear(), m: t.getMonth() };
+      const parts = brasiliaParts();
+      return { y: Number(parts.year), m: Number(parts.month) - 1 };
     })();
     let sheetKey = null;
     let editingId = null;
@@ -1449,12 +1566,19 @@
         btn.type = "button";
         btn.className = "cal-day";
         const mins = dayMinutes(key);
-        const count = dayBlocks(key).length;
+        const blocks = dayBlocks(key);
+        const count = blocks.length;
+        const holiday = holidayOn(key);
+        const open = blocks.some(blockIsOpen);
         if (count > 0) btn.classList.add("has");
+        if (holiday) btn.classList.add("holiday");
         if (key === today) btn.classList.add("today");
         if (key === sheetKey) btn.classList.add("sel");
-        btn.setAttribute("aria-label", fmtBR(key) + ", " + weekdayPT(key) + (count ? ", " + fmtHM(mins) + " lançadas" : ", sem lançamentos"));
-        btn.innerHTML = "<span>" + d + "</span>" + (count ? '<span class="hrs">' + fmtHM(mins) + "</span>" : "");
+        if (count) btn.style.setProperty("--partner", partnerColor(blocks[0]));
+        btn.setAttribute("aria-label", fmtBR(key) + ", " + weekdayPT(key) + (holiday ? ", " + holiday.name : "") + (count ? ", " + fmtHM(mins) + " lançadas" : ", sem lançamentos"));
+        btn.innerHTML = "<span>" + d + "</span>"
+          + (holiday ? '<span class="holi">Feriado</span>' : "")
+          + (count ? '<span class="mark" aria-hidden="true"></span><span class="hrs">' + (open && !mins ? "Aberto" : fmtHM(mins)) + "</span>" : "");
         btn.addEventListener("click", function () { openDay(key); });
         grid.appendChild(btn);
       }
@@ -1472,9 +1596,9 @@
     });
 
     function goToToday() {
-      const t = new Date();
-      cal.y = t.getFullYear();
-      cal.m = t.getMonth();
+      const parts = brasiliaParts();
+      cal.y = Number(parts.year);
+      cal.m = Number(parts.month) - 1;
       renderCalendar();
     }
     document.getElementById("btnGoToday").addEventListener("click", goToToday);
@@ -1652,6 +1776,8 @@
       renderSheetBlocks();
       renderStats();
       renderCalendar();
+      renderDaySummary();
+      checkHolidayWork();
       document.getElementById("daySheet").scrollTop = 0;
       const lastPartner = readPrefs().lastPartner;
       if (lastPartner) {
@@ -2528,22 +2654,69 @@
     });
 
     document.getElementById("btnExport").addEventListener("click", function () {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        toast("Não foi possível preparar o PDF. Recarregue a página e tente de novo.", "err");
-        return;
-      }
-      if (!currentRange()) {
-        toast("Corrija o período antes de gerar o PDF.", "err");
-        return;
-      }
-      const built = buildReportPdf();
-      if (!built || built.empty) {
-        toast("Não há pontos para colocar no PDF neste período.", "err");
-        return;
-      }
-      const typedName = document.getElementById("fileName").value.trim();
-      built.doc.save(sanitizeFileName(typedName || defaultFileName()) + ".pdf");
+      const built = buildPdfOrToast();
+      if (!built) return;
+      built.doc.save(pdfFileName());
       toast("PDF gerado. Os valores em reais não foram incluídos.", "ok");
+    });
+
+    document.getElementById("btnSharePdf").addEventListener("click", async function () {
+      const built = buildPdfOrToast();
+      if (!built) return;
+      const name = pdfFileName();
+      const blob = built.doc.output("blob");
+      const file = new File([blob], name, { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "Relatório de horas", text: "Segue o relatório de horas." });
+          toast("Escolha o WhatsApp para enviar o PDF.", "ok");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      built.doc.save(name);
+      window.open("https://wa.me/?text=" + encodeURIComponent("Segue o relatório de horas: " + name), "_blank", "noopener");
+      toast("O PDF foi baixado. Anexe o arquivo na conversa do WhatsApp.", "info");
+    });
+
+    document.getElementById("btnCheguei").addEventListener("click", function () { applyPunch("cheguei"); });
+    document.getElementById("btnAlmoco").addEventListener("click", function () { applyPunch("almoco"); });
+    document.getElementById("btnVoltei").addEventListener("click", function () { applyPunch("voltei"); });
+    document.getElementById("btnEncerrei").addEventListener("click", function () { applyPunch("encerrei"); });
+    document.getElementById("punchPartner").addEventListener("change", function () {
+      writePrefs({ lastPartner: document.getElementById("punchPartner").value });
+    });
+
+    document.getElementById("btnUnlock").addEventListener("click", function () { unlockApp(); });
+    document.getElementById("pinEntry").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") unlockApp();
+    });
+    document.getElementById("btnForgotPin").addEventListener("click", async function () {
+      const ok = await confirmDialog("Esqueci o código", "Isso remove o código e mantém os pontos salvos. Continuar?", "Remover código");
+      if (!ok) return;
+      localStorage.removeItem(PIN_KEY);
+      appUnlocked = true;
+      document.body.classList.remove("locked");
+      document.getElementById("lockScreen").classList.remove("open");
+      await init();
+    });
+    document.getElementById("btnSavePin").addEventListener("click", async function () {
+      const pin = document.getElementById("pinNew").value.trim();
+      if (!/^\d{4,8}$/.test(pin)) { toast("Use um código de 4 a 8 números.", "err"); return; }
+      localStorage.setItem(PIN_KEY, await hashPin(pin));
+      document.getElementById("pinNew").value = "";
+      appUnlocked = true;
+      toast("Código salvo. Ele será pedido na próxima abertura.", "ok");
+    });
+    document.getElementById("btnClearPin").addEventListener("click", function () {
+      localStorage.removeItem(PIN_KEY);
+      toast("Código removido.", "ok");
+    });
+    document.getElementById("btnAskNotify").addEventListener("click", async function () {
+      if (!window.Notification) { toast("Este navegador não mostra avisos.", "err"); return; }
+      const permission = await Notification.requestPermission();
+      toast(permission === "granted" ? "Avisos de feriado ativados." : "Os avisos ficaram desligados. O app ainda mostra o feriado na tela.", permission === "granted" ? "ok" : "info");
     });
 
     /* Backup, restore e reset */
@@ -2696,6 +2869,290 @@
       homeTimer = window.setInterval(function () { renderHome(false); }, 1000);
     }
 
+    const PARTNER_COLORS = ["#38bdf8", "#34d399", "#fbbf24", "#a78bfa", "#fb7185", "#2dd4bf", "#60a5fa", "#f472b6"];
+    let appUnlocked = false;
+    const PIN_KEY = "ht_hora_trabalhada_pin";
+    const HOLIDAY_NOTICE_KEY = "ht_hora_trabalhada_feriados_avisados";
+
+    function partnerColor(block) {
+      const key = String((block && (block.partnerId || block.partnerName)) || "");
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+      return PARTNER_COLORS[hash % PARTNER_COLORS.length];
+    }
+
+    function addDaysISO(parts, delta) {
+      const date = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + delta));
+      return date.getUTCFullYear() + "-" + pad(date.getUTCMonth() + 1) + "-" + pad(date.getUTCDate());
+    }
+
+    function easterParts(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return { year: year, month: month, day: day };
+    }
+
+    function holidaysForYear(year) {
+      const easter = easterParts(year);
+      const list = [
+        { date: year + "-01-01", name: "Confraternização Universal", kind: "nacional" },
+        { date: addDaysISO(easter, -48), name: "Carnaval", kind: "facultativo" },
+        { date: addDaysISO(easter, -47), name: "Carnaval", kind: "facultativo" },
+        { date: addDaysISO(easter, -2), name: "Paixão de Cristo", kind: "nacional" },
+        { date: year + "-04-21", name: "Tiradentes", kind: "nacional" },
+        { date: year + "-05-01", name: "Dia do Trabalho", kind: "nacional" },
+        { date: addDaysISO(easter, 60), name: "Corpus Christi", kind: "facultativo" },
+        { date: year + "-09-07", name: "Independência do Brasil", kind: "nacional" },
+        { date: year + "-10-12", name: "Nossa Senhora Aparecida", kind: "nacional" },
+        { date: year + "-11-02", name: "Finados", kind: "nacional" },
+        { date: year + "-11-15", name: "Proclamação da República", kind: "nacional" },
+        { date: year + "-11-20", name: "Dia Nacional de Zumbi e da Consciência Negra", kind: "nacional" },
+        { date: year + "-12-25", name: "Natal", kind: "nacional" }
+      ];
+      return list;
+    }
+
+    function holidayOn(key) {
+      const year = Number(String(key).slice(0, 4));
+      if (!year) return null;
+      return holidaysForYear(year).find(function (item) { return item.date === key; }) || null;
+    }
+
+    function blockIsOpen(block) {
+      const t = (block && block.times) || {};
+      return Boolean(t.entrada) && !t.saida;
+    }
+
+    function openBlockToday() {
+      const blocks = dayBlocks(todayISO());
+      for (let i = blocks.length - 1; i >= 0; i--) {
+        if (blockIsOpen(blocks[i])) return blocks[i];
+      }
+      return null;
+    }
+
+    function fillPunchPartners() {
+      const select = document.getElementById("punchPartner");
+      if (!select) return;
+      const current = select.value || readPrefs().lastPartner || "";
+      select.innerHTML = "";
+      if (!data.partners.length) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "Cadastre uma empresa primeiro";
+        select.appendChild(option);
+        return;
+      }
+      data.partners.slice().sort(function (a, b) {
+        return a.name.localeCompare(b.name, "pt-BR");
+      }).forEach(function (partner) {
+        const option = document.createElement("option");
+        option.value = partner.name;
+        option.textContent = partner.name;
+        select.appendChild(option);
+      });
+      if (current && Array.prototype.some.call(select.options, function (option) { return option.value === current; })) {
+        select.value = current;
+      }
+    }
+
+    function renderDaySummary() {
+      const key = todayISO();
+      const blocks = dayBlocks(key);
+      const open = openBlockToday();
+      const company = open ? open.partnerName : (blocks.length ? blocks[blocks.length - 1].partnerName : "—");
+      let status = "Sem ponto aberto";
+      if (open && open.times.saidaAlm && !open.times.retorno) status = "No almoço desde " + open.times.saidaAlm;
+      else if (open) status = "Aberto desde " + open.times.entrada;
+      else if (blocks.length) status = "Encerrado";
+      document.getElementById("sumHours").textContent = fmtHM(dayMinutes(key));
+      document.getElementById("sumCompany").textContent = company;
+      document.getElementById("sumStatus").textContent = status;
+      const holiday = holidayOn(key);
+      const alert = document.getElementById("holidayAlert");
+      const workedHoliday = latestWorkedHoliday();
+      if (holiday && dayMinutes(key) > 0) {
+        alert.hidden = false;
+        alert.textContent = "Hoje é " + holiday.name + " e há horas lançadas. Recomendamos cobrar adicional pelo trabalho neste feriado.";
+      } else if (workedHoliday) {
+        alert.hidden = false;
+        alert.textContent = fmtBR(workedHoliday.key) + " é " + workedHoliday.holiday.name + " e há horas trabalhadas. Recomendamos cobrar adicional pelo trabalho neste feriado.";
+      } else if (holiday) {
+        alert.hidden = false;
+        alert.textContent = "Hoje é " + holiday.name + ". Se trabalhar, lance as horas e cobre adicional pelo feriado.";
+      } else {
+        alert.hidden = true;
+        alert.textContent = "";
+      }
+      const openNow = Boolean(open);
+      document.getElementById("btnCheguei").disabled = openNow || !data.partners.length;
+      document.getElementById("btnAlmoco").disabled = !(open && !open.times.saidaAlm);
+      document.getElementById("btnVoltei").disabled = !(open && open.times.saidaAlm && !open.times.retorno);
+      document.getElementById("btnEncerrei").disabled = !(open && (!open.times.saidaAlm || open.times.retorno));
+    }
+
+    function punchTimeOk(previous, next) {
+      if (!previous) return true;
+      return isBefore(previous, next) || previous === next;
+    }
+
+    function applyPunch(kind) {
+      const key = todayISO();
+      const time = nowHM();
+      const open = openBlockToday();
+      if (kind === "cheguei") {
+        const name = document.getElementById("punchPartner").value;
+        const partner = findPartnerByName(name);
+        if (!partner) { toast("Cadastre e escolha a empresa antes de bater o ponto.", "err"); return; }
+        if (open) { toast("Já existe um ponto aberto hoje.", "info"); return; }
+        if (!data.days[key]) data.days[key] = { blocks: [] };
+        data.days[key].blocks.push({
+          id: uid(),
+          partnerId: partner.id,
+          partnerName: partner.name,
+          times: { entrada: time, saidaAlm: "", retorno: "", saida: "" },
+          note: ""
+        });
+        writePrefs({ lastPartner: partner.name });
+        toast("Entrada registrada às " + time + ".", "ok");
+      } else {
+        if (!open) { toast("Toque em Cheguei para abrir o ponto.", "err"); return; }
+        if (kind === "almoco") {
+          if (open.times.saidaAlm) { toast("A saída para o almoço já foi registrada.", "info"); return; }
+          if (!punchTimeOk(open.times.entrada, time) || time === open.times.entrada) { toast("A saída para o almoço precisa ser depois da entrada.", "err"); return; }
+          open.times.saidaAlm = time;
+          toast("Saída para o almoço às " + time + ".", "ok");
+        } else if (kind === "voltei") {
+          if (!open.times.saidaAlm) { toast("Registre a saída para o almoço antes do retorno.", "err"); return; }
+          if (open.times.retorno) { toast("O retorno já foi registrado.", "info"); return; }
+          if (!isBefore(open.times.saidaAlm, time)) { toast("O retorno precisa ser depois da saída para o almoço.", "err"); return; }
+          open.times.retorno = time;
+          toast("Retorno registrado às " + time + ".", "ok");
+        } else if (kind === "encerrei") {
+          if (open.times.saidaAlm && !open.times.retorno) { toast("Registre o retorno do almoço antes de encerrar.", "err"); return; }
+          const previous = open.times.retorno || open.times.entrada;
+          if (!isBefore(previous, time)) { toast("A saída precisa ser depois do último horário.", "err"); return; }
+          open.times.saida = time;
+          toast("Ponto encerrado às " + time + ".", "ok");
+        }
+      }
+      save();
+      renderDaySummary();
+      renderStats();
+      renderCalendar();
+      checkHolidayWork();
+    }
+
+    function readHolidayNotices() {
+      try { return JSON.parse(localStorage.getItem(HOLIDAY_NOTICE_KEY) || "{}") || {}; }
+      catch (err) { return {}; }
+    }
+
+    function latestWorkedHoliday() {
+      const keys = Object.keys(data.days).filter(function (key) {
+        return holidayOn(key) && dayMinutes(key) > 0;
+      }).sort();
+      if (!keys.length) return null;
+      const key = keys[keys.length - 1];
+      return { key: key, holiday: holidayOn(key) };
+    }
+
+    function checkHolidayWork() {
+      const notices = readHolidayNotices();
+      const pending = [];
+      Object.keys(data.days).forEach(function (key) {
+        const holiday = holidayOn(key);
+        if (!holiday || dayMinutes(key) <= 0 || notices[key]) return;
+        pending.push({ key: key, holiday: holiday });
+      });
+      if (!pending.length) return;
+      pending.sort(function (a, b) { return a.key < b.key ? -1 : 1; });
+      const item = pending[pending.length - 1];
+      const text = fmtBR(item.key) + " é " + item.holiday.name + " e há horas trabalhadas. Recomendamos cobrar adicional pelo trabalho neste feriado.";
+      const alert = document.getElementById("holidayAlert");
+      if (alert) {
+        alert.hidden = false;
+        alert.textContent = text;
+      }
+      toast(text, "info");
+      if (window.Notification && Notification.permission === "granted") {
+        try { new Notification("Feriado com horas trabalhadas", { body: text, icon: "icon-192.png" }); }
+        catch (err) {}
+      }
+      notices[item.key] = true;
+      localStorage.setItem(HOLIDAY_NOTICE_KEY, JSON.stringify(notices));
+    }
+
+    async function hashPin(pin) {
+      const bytes = new TextEncoder().encode("ht-pin:" + pin);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.prototype.map.call(new Uint8Array(digest), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    }
+
+    function savedPinHash() {
+      return localStorage.getItem(PIN_KEY) || "";
+    }
+
+    function showLock() {
+      document.body.classList.add("locked");
+      document.getElementById("lockScreen").classList.add("open");
+      document.getElementById("pinEntry").value = "";
+      document.getElementById("pinEntry").focus();
+    }
+
+    async function boot() {
+      if (savedPinHash() && !appUnlocked) {
+        showLock();
+        return;
+      }
+      await init();
+    }
+
+    async function unlockApp() {
+      const pin = document.getElementById("pinEntry").value.trim();
+      if (!/^\d{4,8}$/.test(pin)) { toast("Digite o código de 4 a 8 números.", "err"); return; }
+      const hash = await hashPin(pin);
+      if (hash !== savedPinHash()) { toast("Código incorreto.", "err"); return; }
+      appUnlocked = true;
+      document.body.classList.remove("locked");
+      document.getElementById("lockScreen").classList.remove("open");
+      await init();
+    }
+
+    function pdfFileName() {
+      const typedName = document.getElementById("fileName").value.trim();
+      return sanitizeFileName(typedName || defaultFileName()) + ".pdf";
+    }
+
+    function buildPdfOrToast() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        toast("Não foi possível preparar o PDF. Recarregue a página e tente de novo.", "err");
+        return null;
+      }
+      if (!currentRange()) {
+        toast("Corrija o período antes de gerar o PDF.", "err");
+        return null;
+      }
+      const built = buildReportPdf();
+      if (!built || built.empty) {
+        toast("Não há pontos para colocar no PDF neste período.", "err");
+        return null;
+      }
+      return built;
+    }
+
     /* ============================================================
        Início
        Estrutura reservada para evoluções futuras, sem backend agora:
@@ -2708,9 +3165,9 @@
       if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().catch(function () {});
       }
-      const t = new Date();
+      const parts = brasiliaParts();
       document.getElementById("todayLabel").textContent =
-        weekdayPT(todayISO()) + ", " + pad(t.getDate()) + "/" + pad(t.getMonth() + 1) + "/" + t.getFullYear();
+        weekdayPT(todayISO()) + ", " + parts.day + "/" + parts.month + "/" + parts.year;
       initReportDates();
       fillPartnerDatalist();
       syncContractHint();
@@ -2719,6 +3176,9 @@
       history.replaceState(null, "", "#/inicio");
       showView("inicio");
       startHomeClock();
+      renderDaySummary();
+      fillPunchPartners();
+      checkHolidayWork();
       window.addEventListener("pagehide", function () { save(); });
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "hidden") save();
@@ -2748,7 +3208,7 @@
       location.hash = "#/ponto";
     });
 
-    window.addEventListener("DOMContentLoaded", init);
+    window.addEventListener("DOMContentLoaded", boot);
   </script>
 </body>
 </html>
