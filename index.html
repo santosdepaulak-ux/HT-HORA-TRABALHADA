@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="vendor/jspdf.umd.min.js" defer></script>
+  <script src="mensagens.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
   <style>
     :root {
@@ -480,6 +481,161 @@
     .small { font-size: .76rem; }
     .muted { color: var(--muted); }
 
+    .home-stage {
+      position: relative;
+      margin-top: 18px;
+      padding: 22px 16px 28px;
+      border-radius: 28px;
+      overflow: hidden;
+      text-align: center;
+      background:
+        radial-gradient(520px 280px at 50% 42%, rgba(255, 255, 255, .16), transparent 62%),
+        radial-gradient(420px 240px at 12% 0%, rgba(56, 189, 248, .22), transparent 58%),
+        radial-gradient(380px 220px at 92% 100%, rgba(47, 123, 255, .28), transparent 60%),
+        linear-gradient(180deg, rgba(10, 22, 48, .92), rgba(4, 8, 18, .96));
+      border: 1px solid rgba(186, 214, 255, .28);
+      box-shadow: 0 24px 70px rgba(2, 8, 23, .55), inset 0 1px 0 rgba(255, 255, 255, .12);
+    }
+    .home-stage::before,
+    .home-stage::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(8px);
+    }
+    .home-stage::before {
+      width: 180px; height: 180px; left: -40px; top: 80px;
+      background: radial-gradient(circle, rgba(255, 255, 255, .28), transparent 68%);
+      animation: homeGlow 7s ease-in-out infinite;
+    }
+    .home-stage::after {
+      width: 220px; height: 220px; right: -50px; bottom: 40px;
+      background: radial-gradient(circle, rgba(56, 189, 248, .34), transparent 70%);
+      animation: homeGlow 9s ease-in-out infinite reverse;
+    }
+    @keyframes homeGlow {
+      0%, 100% { transform: scale(1); opacity: .7; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+    .home-kicker {
+      position: relative; z-index: 1;
+      display: inline-flex; align-items: center; gap: 8px;
+      color: #d7e7ff; font-size: .74rem; font-weight: 800; letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .home-day {
+      position: relative; z-index: 1;
+      margin-top: 10px;
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 4vw, 1.8rem);
+      color: #fff;
+      text-transform: capitalize;
+    }
+    .home-date { position: relative; z-index: 1; margin-top: 4px; color: var(--muted); font-size: .92rem; }
+    .home-time {
+      position: relative; z-index: 1;
+      margin: 8px 0 2px;
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 10vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: .04em;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 0 24px rgba(56, 189, 248, .45), 0 0 48px rgba(47, 123, 255, .28);
+      font-variant-numeric: tabular-nums;
+    }
+    .home-tz { position: relative; z-index: 1; color: var(--blue2); font-size: .78rem; font-weight: 700; }
+    .home-force {
+      position: relative; z-index: 1;
+      max-width: 640px;
+      margin: 22px auto 0;
+      padding: 14px 16px;
+      border-radius: 18px;
+      color: #f4f8ff;
+      font-size: clamp(1rem, 2.6vw, 1.18rem);
+      line-height: 1.45;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(186, 214, 255, .2);
+      transition: opacity .35s ease;
+    }
+    .word-card {
+      position: relative; z-index: 1;
+      max-width: 680px;
+      margin: 22px auto 0;
+      padding: 28px 20px 22px;
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(8, 16, 36, .35)),
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, .22), transparent 55%);
+      border: 1px solid rgba(255, 255, 255, .42);
+      box-shadow:
+        0 0 0 1px rgba(56, 189, 248, .18),
+        0 0 40px rgba(255, 255, 255, .16),
+        0 0 80px rgba(47, 123, 255, .28),
+        inset 0 0 40px rgba(255, 255, 255, .06);
+      transition: opacity .35s ease;
+    }
+    .word-card::before {
+      content: "";
+      position: absolute; inset: -18px;
+      border-radius: 32px;
+      background: conic-gradient(from 120deg, transparent, rgba(255, 255, 255, .28), transparent 28%, rgba(56, 189, 248, .35), transparent 62%);
+      filter: blur(16px);
+      z-index: -1;
+      animation: wordSpin 14s linear infinite;
+    }
+    @keyframes wordSpin { to { transform: rotate(360deg); } }
+    .word-label {
+      display: block;
+      margin-bottom: 12px;
+      color: #dbeafe;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .word-card blockquote {
+      margin: 0;
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: clamp(1.15rem, 3.4vw, 1.55rem);
+      line-height: 1.45;
+      font-weight: 700;
+      text-shadow: 0 0 18px rgba(255, 255, 255, .45), 0 0 36px rgba(186, 214, 255, .35);
+    }
+    .word-card figcaption {
+      margin-top: 14px;
+      color: #e8f1ff;
+      font-size: .86rem;
+      font-weight: 700;
+    }
+    .home-wish {
+      position: relative; z-index: 1;
+      margin: 26px 0 6px;
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 4vw, 1.9rem);
+      color: #fff;
+      font-weight: 700;
+    }
+    .home-wish strong {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 1.28em;
+      background: linear-gradient(180deg, #ffffff 10%, #9fd4ff 48%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 22px rgba(56, 189, 248, .35);
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, .35));
+    }
+    .home-note { position: relative; z-index: 1; color: var(--faint); font-size: .74rem; margin-top: 8px; }
+    .home-actions { position: relative; z-index: 1; margin-top: 18px; display: flex; justify-content: center; }
+    .home-actions .btn { width: auto; min-width: 210px; }
+    .home-stage.is-changing .home-force,
+    .home-stage.is-changing .word-card { opacity: .15; }
+    body.on-home #backupBanner { display: none !important; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
@@ -501,7 +657,8 @@
       </div>
       <div class="topbar-date"><i data-lucide="calendar-days"></i><span id="todayLabel">—</span></div>
       <nav class="nav-pills" aria-label="Navegação principal">
-        <button type="button" data-view="ponto" class="active" aria-current="page"><i data-lucide="calendar-days"></i> Registrar Ponto</button>
+        <button type="button" data-view="inicio" class="active" aria-current="page"><i data-lucide="house"></i> Início</button>
+        <button type="button" data-view="ponto"><i data-lucide="calendar-days"></i> Registrar Ponto</button>
         <button type="button" data-view="empresas"><i data-lucide="building-2"></i> Empresas Parceiras</button>
         <button type="button" data-view="contatos"><i data-lucide="message-circle"></i> Contatos</button>
         <button type="button" data-view="relatorio"><i data-lucide="file-spreadsheet"></i> Relatório</button>
@@ -515,8 +672,30 @@
       <span>Há dados neste navegador que ainda não foram copiados em backup, ou o backup está desatualizado. Use <b>Relatório → Gerenciar dados</b> para baixar o JSON.</span>
     </div>
 
+    <!-- ===== View: Início ===== -->
+    <section id="view-inicio" class="view active" aria-labelledby="titleInicio">
+      <div class="home-stage" id="homeStage">
+        <p class="home-kicker" id="titleInicio">Início</p>
+        <p class="home-day" id="homeDay">—</p>
+        <p class="home-date" id="homeDate">—</p>
+        <p class="home-time" id="homeTime" aria-live="off">--:--:--</p>
+        <p class="home-tz">Horário de Brasília</p>
+        <p class="home-force" id="homeForce" aria-live="polite">—</p>
+        <figure class="word-card">
+          <span class="word-label">Palavra de Deus</span>
+          <blockquote id="homeVerse">—</blockquote>
+          <figcaption id="homeVerseRef">Almeida 1911</figcaption>
+        </figure>
+        <p class="home-wish">Bom Trabalho, <strong>Pai</strong></p>
+        <p class="home-note">A mensagem e a palavra mudam a cada 5 minutos.</p>
+        <div class="home-actions">
+          <button type="button" class="btn btn-primary" id="btnHomePonto"><i data-lucide="calendar-days"></i> Registrar ponto</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== View: Registrar Ponto ===== -->
-    <section id="view-ponto" class="view active" aria-labelledby="titlePonto">
+    <section id="view-ponto" class="view" aria-labelledby="titlePonto">
       <div class="page-head">
         <h2 id="titlePonto">Registrar Ponto</h2>
         <p>Toque em um dia do mês para lançar, editar ou conferir os horários.</p>
@@ -815,7 +994,8 @@
   </div>
 
   <nav class="tabbar" aria-label="Navegação principal">
-    <button type="button" data-view="ponto" class="active" aria-current="page"><i data-lucide="calendar-days"></i> Ponto</button>
+    <button type="button" data-view="inicio" class="active" aria-current="page"><i data-lucide="house"></i> Início</button>
+    <button type="button" data-view="ponto"><i data-lucide="calendar-days"></i> Ponto</button>
     <button type="button" data-view="empresas"><i data-lucide="building-2"></i> Parceiros</button>
     <button type="button" data-view="contatos"><i data-lucide="message-circle"></i> Contatos</button>
     <button type="button" data-view="relatorio"><i data-lucide="file-spreadsheet"></i> Relatório</button>
@@ -1164,13 +1344,14 @@
     /* ============================================================
        Navegação entre as 3 abas
        ============================================================ */
-    const VIEWS = ["ponto", "empresas", "contatos", "relatorio"];
+    const VIEWS = ["inicio", "ponto", "empresas", "contatos", "relatorio"];
     function currentView() {
-      const hash = (location.hash || "#/ponto").replace("#/", "");
-      return VIEWS.indexOf(hash) >= 0 ? hash : "ponto";
+      const hash = (location.hash || "#/inicio").replace("#/", "");
+      return VIEWS.indexOf(hash) >= 0 ? hash : "inicio";
     }
     function showView(name) {
-      if (VIEWS.indexOf(name) < 0) name = "ponto";
+      if (VIEWS.indexOf(name) < 0) name = "inicio";
+      document.body.classList.toggle("on-home", name === "inicio");
       document.querySelectorAll(".view").forEach(function (view) { view.classList.remove("active"); });
       document.getElementById("view-" + name).classList.add("active");
       document.querySelectorAll("[data-view]").forEach(function (btn) {
@@ -1179,6 +1360,7 @@
         if (active) btn.setAttribute("aria-current", "page");
         else btn.removeAttribute("aria-current");
       });
+      if (name === "inicio") { renderHome(true); }
       if (name === "ponto") { renderStats(); renderCalendar(); }
       if (name === "empresas") { renderPartners(); fillPartnerDatalist(); }
       if (name === "contatos") { renderContacts(); updateSaveStatus(); }
@@ -2440,6 +2622,81 @@
     });
 
     /* ============================================================
+       Tela de Início — relógio de Brasília e mensagens a cada 5 minutos
+       ============================================================ */
+    let homeTimer = null;
+    let homeSlotShown = -1;
+
+    function brasiliaParts(date) {
+      const fmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "America/Sao_Paulo",
+        weekday: "long",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+      });
+      const parts = {};
+      fmt.formatToParts(date || new Date()).forEach(function (part) {
+        if (part.type !== "literal") parts[part.type] = part.value;
+      });
+      return parts;
+    }
+
+    function brasiliaSlot(parts) {
+      const minutes = Date.UTC(
+        Number(parts.year),
+        Number(parts.month) - 1,
+        Number(parts.day),
+        Number(parts.hour),
+        Number(parts.minute)
+      ) / 60000;
+      return Math.floor(minutes / 5);
+    }
+
+    function renderHome(forceMessage) {
+      const parts = brasiliaParts();
+      const weekday = new Intl.DateTimeFormat("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+        weekday: "long"
+      }).format(new Date());
+      document.getElementById("homeDay").textContent = weekday;
+      document.getElementById("homeDate").textContent = parts.day + "/" + parts.month + "/" + parts.year;
+      document.getElementById("homeTime").textContent = parts.hour + ":" + parts.minute + ":" + parts.second;
+
+      const messages = typeof HT_MENSAGENS !== "undefined" ? HT_MENSAGENS : [];
+      const words = typeof HT_PALAVRAS !== "undefined" ? HT_PALAVRAS : [];
+      if (!messages.length || !words.length) return;
+
+      const slot = brasiliaSlot(parts);
+      if (!forceMessage && slot === homeSlotShown) return;
+      const stage = document.getElementById("homeStage");
+      const apply = function () {
+        document.getElementById("homeForce").textContent = messages[slot % messages.length];
+        const word = words[(slot * 7) % words.length];
+        document.getElementById("homeVerse").textContent = word.text;
+        document.getElementById("homeVerseRef").textContent = word.ref + " · Almeida 1911";
+        homeSlotShown = slot;
+        stage.classList.remove("is-changing");
+      };
+      if (forceMessage || homeSlotShown < 0) {
+        apply();
+        return;
+      }
+      stage.classList.add("is-changing");
+      window.setTimeout(apply, 280);
+    }
+
+    function startHomeClock() {
+      renderHome(true);
+      if (homeTimer) window.clearInterval(homeTimer);
+      homeTimer = window.setInterval(function () { renderHome(false); }, 1000);
+    }
+
+    /* ============================================================
        Início
        Estrutura reservada para evoluções futuras, sem backend agora:
        fatura em PDF por parceiro, sincronização em nuvem,
@@ -2459,7 +2716,9 @@
       syncContractHint();
       updateBackupBanner();
       updateSaveStatus();
-      showView(currentView());
+      history.replaceState(null, "", "#/inicio");
+      showView("inicio");
+      startHomeClock();
       window.addEventListener("pagehide", function () { save(); });
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "hidden") save();
@@ -2483,6 +2742,10 @@
       await installPrompt.userChoice;
       installPrompt = null;
       document.getElementById("btnInstall").hidden = true;
+    });
+
+    document.getElementById("btnHomePonto").addEventListener("click", function () {
+      location.hash = "#/ponto";
     });
 
     window.addEventListener("DOMContentLoaded", init);
